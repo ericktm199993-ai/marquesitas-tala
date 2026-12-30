@@ -72,17 +72,36 @@ $('#hoja').addEventListener('click',function(e){if(e.target.id=='hoja'&&!env)cie
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&!env)cierra()});
 
 function h12(t){var a=t.split(':'),h=+a[0];return (h%12||12)+(a[1]!='00'?':'+a[1]:'')+(h<12?' am':' pm')}
-// Próxima apertura según el horario anotado, con la hora del local.
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+// Fecha y hora del local, no las del teléfono.
+function ahora(){return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Mexico_City'}))}
+function claveD(f){return f.getFullYear()+'-'+('0'+(f.getMonth()+1)).slice(-2)+'-'+('0'+f.getDate()).slice(-2)}
+// Horario de una fecha: manda el día especial más reciente (T.esp=[{d,u,h,m}]) y si no hay, el de la semana.
+function horDe(f){var k=claveD(f),e=(T.esp||[]).filter(function(x){return x.d<=k&&k<=x.u}).pop();return e?e.h:(T.hor||{})[f.getDay()]}
 function proxima(){
- var f=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Mexico_City'})),h=T.hor||{},ya=('0'+f.getHours()).slice(-2)+':'+('0'+f.getMinutes()).slice(-2);
- for(var i=0;i<8;i++){var d=(f.getDay()+i)%7,x=h[d];if(x&&(i||ya<x[0]))return (i==0?'hoy':i==1?'mañana':'el '+DIA[d].toLowerCase())+' a las '+h12(x[0])}
+ var f=ahora(),ya=('0'+f.getHours()).slice(-2)+':'+('0'+f.getMinutes()).slice(-2),x=horDe(f);
+ if(x&&ya>=x[0]&&(ya<x[1]||x[1]<x[0]))return '';
+ for(var i=0;i<90;i++){x=horDe(f);if(x&&(i||ya<x[0]))return 'Abrimos '+(i==0?'hoy':i==1?'mañana':'el '+DIA[f.getDay()].toLowerCase()+(i>6?' '+f.getDate()+' de '+MES[f.getMonth()]:''))+' a las '+h12(x[0]);f.setDate(f.getDate()+1)}
  return ''}
+// Semana resumida: junta los días seguidos con el mismo horario.
+function semana(){
+ var g=[];[1,2,3,4,5,6,0].forEach(function(d){var x=(T.hor||{})[d],t=x?h12(x[0])+' a '+h12(x[1]):'Cerrado',u=g[g.length-1];if(u&&u.t==t)u.b=d;else g.push({a:d,b:d,t:t})});
+ if(!Object.keys(T.hor||{}).length)return '';
+ return g.map(function(x){return '<div><span>'+(g.length==1?'Todos los días':x.a==x.b?DIA[x.a]:DIA[x.a]+((x.b||7)-x.a==1?' y ':' a ')+DIA[x.b].toLowerCase())+'</span><span>'+x.t+'</span></div>'}).join('')}
+// Días especiales de las próximas tres semanas.
+function especiales(){
+ var f=ahora(),hoy=claveD(f),m,t;f.setDate(f.getDate()+1);m=claveD(f);f.setDate(f.getDate()+20);t=claveD(f);
+ var n=function(k){var x=new Date(k+'T12:00');return k==hoy?'hoy':k==m?'mañana':DIA[x.getDay()].toLowerCase()+' '+x.getDate()+' de '+MES[x.getMonth()]};
+ return (T.esp||[]).filter(function(x){return x.u>=hoy&&x.d<=t}).sort(function(a,b){return a.d<b.d?-1:1}).map(function(x){
+  var q=x.d==x.u||x.u==hoy?n(x.u):x.d<=hoy?('hasta el '+n(x.u)).replace('el mañana','mañana'):('del '+n(x.d)).replace('del mañana','de mañana')+' al '+n(x.u);
+  return '<p class="esp-d"><b>'+E(q.charAt(0).toUpperCase()+q.slice(1))+':</b> '+(x.h?h12(x.h[0])+' a '+h12(x.h[1]):'cerrado')+(x.m?' · '+E(x.m):'')+'</p>'}).join('')}
 function cabeza(){
- var px=T.abierta?'':proxima(),d=[1,2,3,4,5,6,0].filter(function(i){return (T.hor||{})[i]});
+ var px=T.abierta?'':proxima(),x=horDe(ahora()),s=semana();
  // El nombre en dos líneas es dibujo; si el negocio cambia de nombre, se escribe normal.
  if(!/^marquesitas tala$/i.test(T.neg.n.trim()))$('#marca').textContent=T.neg.n;
- $('#cd').innerHTML='<p><span class="es '+(T.abierta?'si':'')+'">'+(T.abierta?'Abierto':'Cerrado')+'</span>'+(T.abierta?' · Pide y recoge':px?' · Abrimos '+px:'')+'</p>'+(T.neg.dir?'<p>'+E(T.neg.dir)+'</p>':'');
- return (T.abierta?(T.msg?'<div class="av">'+E(T.msg)+'</div>':''):'<div class="av"><b>Ahora no estamos recibiendo pedidos.</b><br>Puedes ver el menú'+(px?'. Abrimos '+px:'')+'.</div>')+(d.length?'<details><summary>Ver horario</summary>'+d.map(function(i){return '<div><span>'+DIA[i]+'</span><span>'+h12(T.hor[i][0])+' a '+h12(T.hor[i][1])+'</span></div>'}).join('')+'</details>':'')}
+ // Mientras llega la respuesta (T.rev) no se afirma ni abierto ni cerrado.
+ $('#cd').innerHTML='<p>'+(T.rev?'&nbsp;':'<span class="es '+(T.abierta?'si':'')+'">'+(T.abierta?'Abierto':'Cerrado')+'</span>'+(T.abierta?(x?' · Hasta las '+h12(x[1]):''):px?' · '+px:''))+'</p>'+(T.neg.dir?'<p>'+E(T.neg.dir)+'</p>':'')+(s?'<div class="hs">'+s+'</div>':'')+especiales();
+ return T.msg?'<div class="av avi">'+E(T.msg)+'</div>':''}
 function pinta(){
  var cs=[];T.prods.forEach(function(p){if(cs.indexOf(p.c)<0)cs.push(p.c)});
  var ar=function(c){return T.prods.find(function(p){return p.c==c&&p.a})},de=function(c){return T.prods.filter(function(p){return p.c==c}).sort(function(a,b){return (b.m||0)-(a.m||0)})},va=function(c){return ar(c)?2:/marquesita/i.test(c)?1:0};
@@ -113,7 +132,7 @@ function ficha(q){
  (p.k?ops('Picante',[[0,'Sin picante','o.k=0'],[1,'Con picante','o.k=1']],function(v){return o.k==v}):'')+
  (ex.length?ops((p.x=='m'?'Ingredientes':'Extras')+' <small>hasta 8</small>',ex.map(function(x){return[x.i,x.n+' +'+M(x.p),'extra('+x.i+')']}),function(v){return o.e.indexOf(v)>=0}):'')+
  '<div class="l" style="border:0;margin-top:12px"><span>Cantidad</span><div class="q"><button aria-label="Uno menos" onclick="o.q=Math.max(1,o.q-1);ficha(1)">−</button><b>'+o.q+'</b><button aria-label="Uno más" onclick="o.q=Math.min(10,o.q+1);ficha(1)">+</button></div></div>'+
- '<button class="b pri" onclick="agrega()" '+(T.abierta&&!falta?'':'disabled')+'>'+(T.abierta&&falta?'Elige '+(falta==2?'dos sabores':'otro sabor'):T.abierta?'Agregar · '+M(unidad(o)*o.q):'Cerrado por ahora')+'</button><button class="b txt" onclick="cierra()">Volver al menú</button>';
+ '<button class="b pri" onclick="agrega()" '+(T.abierta&&!falta?'':'disabled')+'>'+(T.abierta&&falta?'Elige '+(falta==2?'dos sabores':'otro sabor'):T.abierta?'Agregar · '+M(unidad(o)*o.q):T.rev?'Un momento…':'Cerrado por ahora')+'</button><button class="b txt" onclick="cierra()">Volver al menú</button>';
  if(!q)return abre(h);
  // Solo brinca lo que se acaba de tocar.
  var an=Array.from(document.querySelectorAll('#hb .op .on')).map(function(b){return b.textContent}),pa=$('#hb .pri').textContent;
@@ -183,11 +202,13 @@ function carga(calla){
   if(!r.ok||!r.prods){if(!calla||r.error=='cerrado'){T=null;barra();$('#cd').innerHTML='';$('#m').innerHTML='<p class="cen">Por ahora no estamos recibiendo pedidos por internet.</p>'}return}
   T=r;pon('tienda',ID);pon('menu',{t:ID,m:r});var n=C.length;C=C.filter(vale);pon('carrito',C);if(C.length<n)aviso('Quitamos de tu pedido algo que ya no hay');
   if($('.num'))cabeza();else pinta();
+  // Si está eligiendo un producto, se actualiza sin perder lo elegido.
+  if(!$('#hoja').hidden&&!$('#env')&&o&&$('#hb .pri')&&!$('#hoja').inert){var p=pr(o.i);if(!p||p.s){cierra();aviso('Ese producto se agotó')}else{o.e=o.e.filter(function(i){return (T.ex[p.x]||[]).some(function(y){return y.i==i})});if(o.j!=null&&!T.jel[o.j])o.j=null;ficha(1)}}
   if(!$('#hoja').hidden&&$('#env')){guarda();if(C.length){var e=$('#er').textContent;verCuenta(1);$('#er').textContent=e}else cierra()}
- }).catch(function(){if(!T)$('#m').innerHTML='<p class="cen">No pudimos cargar el menú. Revisa tu internet.<br><br><button class="b" onclick="location.reload()">Reintentar</button></p>'})}
+ }).catch(function(){if(T&&T.rev){T.rev=0;if($('.num'))cabeza();else pinta()}if(!T)$('#m').innerHTML='<p class="cen">No pudimos cargar el menú. Revisa tu internet.<br><br><button class="b" onclick="location.reload()">Reintentar</button></p>'})}
 (function(){
  if(!ID){$('#m').innerHTML='<p class="cen">Este enlace está incompleto. Pide el enlace en el local.</p>';return}
- var g=lee('menu');if(g&&g.t==ID&&g.m){T=g.m;T.abierta=false;pinta();$('.av').innerHTML='Revisando si estamos abiertos…'}
+ var g=lee('menu');if(g&&g.t==ID&&g.m){T=g.m;T.abierta=false;T.rev=1;pinta()}
  else if(!QUIETO)$('#m').innerHTML='<p class="cen" style="padding:30px 0 20px">Cargando el menú…</p>'+'<div class="p hueso"></div>'.repeat(5);
  carga().then(function(){if(P&&P.num&&P.est<3&&T){verPed(1);consulta()}});
  setInterval(function(){if(!document.hidden&&T&&$('#hoja').hidden)carga(true)},120000)})();

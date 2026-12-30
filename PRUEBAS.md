@@ -93,3 +93,9 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Al abrir la página salen solo el logo y el nombre en grande, suben a su lugar y el menú se desenrolla; al tocar se salta.
 - [ ] La página abre siempre desde arriba, aunque se recargue estando en Bebidas.
 - [ ] Con un pedido en curso, la página abre directo en ese pedido.
+
+## Horario, avisos y días especiales
+
+- [ ] La página dice solo **Abierto** o **Cerrado**, cuándo abre y el horario de la semana.
+- [ ] En **Pedidos → Avisos y días especiales** se guarda un aviso y sale en la página.
+- [ ] Un día marcado como "No abrimos" sale en la página y la próxima apertura lo salta.
