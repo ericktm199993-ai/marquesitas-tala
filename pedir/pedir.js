@@ -25,18 +25,23 @@ function irCat(i){var h=$('#c'+i);if(h)h.scrollIntoView({behavior:QUIETO?'auto':
    Se toca para saltarla. Quien vuelve a ver un pedido en curso entra directo. */
 var HOLA=!(P&&P.num&&P.est<3);
 (function(){
- var B=document.body,b=$('#brand'),v=$('#velo'),t0,fin=false;
- function quita(){B.classList.remove('hola','arma');b.style.transform='';v.remove();removeEventListener('resize',centra)}
+ var B=document.body,b=$('#brand'),fg=$('#brand .fig'),nm=$('#marca'),v=$('#velo'),t0,fin=false;
+ function quita(){B.classList.remove('hola','arma');fg.style.transform=nm.style.transform='';v.remove();removeEventListener('resize',centra)}
  function centra(){
-  b.style.transform='none';var r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,k=Math.min(2.6,W*.82/r.width,innerHeight*.74/r.height);
-  b.style.transform='translate('+(W/2-r.left-r.width/2)+'px,'+(innerHeight/2-r.top-r.height/2)+'px) scale('+k+')'}
+  // El nombre mide media pantalla y la T casi lo mismo, con aire entre los dos. El dibujo ocupa del 21 al 93 % de su recuadro.
+  fg.style.transform=nm.style.transform='none';
+  var f=fg.getBoundingClientRect(),n=nm.getBoundingClientRect(),W=document.documentElement.clientWidth,H=innerHeight,
+   an=Math.min(W*.48,H*.27,250),fw=an*1.12,ah=an*n.height/n.width,aire=an*.17,y=H*.48-(fw*.72+aire+ah)/2,
+   pon=function(e,r,k,cy){e.style.transform='translate('+(W/2-r.left-r.width/2)+'px,'+(cy-r.top-r.height/2)+'px) scale('+k+')'};
+  pon(fg,f,fw/f.width,y-fw*.21+fw/2);pon(nm,n,an/n.width,y+fw*.72+aire+ah/2)}
  // Cada paso espera a que termine el anterior, también en un teléfono lento. A los 4 segundos sigue de todos modos.
  function luego(a,f){var t=setTimeout(g,4000),y=false;function g(){if(y)return;y=true;clearTimeout(t);f()}a.onfinish=g}
  function sale(){
   if(fin)return;fin=true;clearTimeout(t0);HOLA=false;window.scrollTo(0,0);
   if(QUIETO)return quita();
-  var de=b.style.transform;B.classList.add('pasa');b.style.transform='';
-  luego(b.animate([{transform:de},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.65,0,.2,1)'}),function(){
+  var sube=function(e){var de=e.style.transform;e.style.transform='';return e.animate([{transform:de},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.65,0,.2,1)'})};
+  B.classList.add('pasa');sube(fg);
+  luego(sube(nm),function(){
    entran();B.classList.add('rollo');
    luego(v.animate([{transform:'translateY('+b.getBoundingClientRect().bottom+'px)'},{transform:'translateY('+(innerHeight+60)+'px)'}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}),function(){quita();B.classList.remove('pasa','rollo')})})}
  if(!HOLA)return quita();
