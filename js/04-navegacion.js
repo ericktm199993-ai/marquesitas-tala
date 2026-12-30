@@ -1,0 +1,13 @@
+var tab='venta',cat='Todas',cart=[],disc=0,dt='%',pay='Efectivo',rec='',rng='hoy';
+var TABS=[['venta','Venta','M4 9l1.2-4h13.6L20 9M4 9v10h16V9M4 9h16M9 19v-5h6v5'],['hist','Historial','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],['cli','Clientes','M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.5 3-6 7-6s7 2.500 7 6'],['caja','Caja','M4 7h16v12H4zM4 11h16M8 15h3M8 7V4h8v3'],['prod','Productos','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['inv','Inventario','M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],['rep','Reportes','M5 20V11M12 20V4M19 20v-6']],TCOC=['coc','Cocina','M7 18h10v3H7zM7 18v-5a4 4 0 0 1-.500-7.900A5.500 5.500 0 0 1 17.500 5.100 4 4 0 0 1 17 13v5'];
+// Cada equipo ve lo que le toca según su papel (ver 17-sincronizacion.js).
+function misTabs(){return TD.rol=='caja'?[TABS[0],TCOC].concat(TABS.slice(1)):TD.rol=='consulta'?TABS.slice(1).concat([TCOC]):TABS}
+function go(t){tab=t;verTk=false;render();window.scrollTo(0,0)}
+function render(){
+ rePend=false;document.body.classList.toggle('solo-coc',dePedidos());if(dePedidos())tab='coc';
+ var l=$('.lns'),y=l?l.scrollTop:0,ch=$('.chips'),x=ch?ch.scrollLeft:0;
+ $('#nav').innerHTML='<img class="lg" src="'+LOGO+'" alt="Marquesitas TALA">'+misTabs().map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'"'+(tab==t[0]?' aria-current="page"':'')+' onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>'}).join('')+(S._z?'<button id="est" class="est '+est()[0]+'" onclick="mTD()" aria-label="Conexión"><i></i><span>'+est()[1]+'</span></button>':'');
+ $('#main').innerHTML=(saveErr?'<div class="card row" style="border-color:var(--bad);margin:0 0 16px"><span class="sp low">No se pudieron guardar los últimos cambios. Copia un respaldo en Caja antes de cerrar la app.</span><button class="btn" onclick="go(\'caja\')">Ir a Caja</button></div>':'')+({venta:vVenta,prod:vProd,inv:vInv,hist:vHist,rep:vRep,cli:vCli,caja:vCaja,coc:vCoc})[tab]();
+ if($('.lns'))$('.lns').scrollTop=y;if($('.chips'))$('.chips').scrollLeft=x;
+}
+

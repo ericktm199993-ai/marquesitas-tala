@@ -1,0 +1,6 @@
+# Nunca se publican: respaldos con datos de clientes, claves ni versiones viejas
+respaldo-tala-*
+*.json
+*.csv
+original/
+.claude/

@@ -1,0 +1,57 @@
+# Lista de pruebas
+
+Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos reales, copia antes un respaldo.
+
+## Productos e inventario
+- [ ] **Productos → Cargar de Loyverse**: quedan 74 productos (los sabores chico y grande ya van juntos).
+- [ ] Crear una categoría y agregarle un producto.
+- [ ] Crear una categoría con apóstrofo, como HERSHEY'S: su botón filtra bien en Productos y Venta.
+- [ ] Editar el precio de un producto y ver el cambio en Venta.
+- [ ] Ajustar existencias en Inventario: sumar 5 y restar 2.
+
+## Caja y venta
+- [ ] Sin turno abierto, la app no deja cobrar.
+- [ ] Abrir turno con $100 y registrar una entrada de $50.
+- [ ] Bebida preparada: pregunta tamaño, luego azúcar, luego jelly. Fresa grande con jelly = $70.
+- [ ] Hawaiana: pregunta con o sin picante.
+- [ ] Cobrar en efectivo: el cambio es correcto. Si el efectivo no alcanza, no deja cobrar.
+- [ ] Cobrar con tarjeta.
+- [ ] Si aparece "La venta no se guardó", la venta no quedó registrada y el ticket sigue abierto. (Solo sale si el navegador no puede guardar.)
+- [ ] Buscar "fresa": aparecen los productos de todas las categorías.
+- [ ] Guardar un ticket, cobrar otro y luego abrir el guardado desde **Abiertos**: conserva productos, cliente y descuento.
+- [ ] Imprimir ticket desde el cobro y desde Historial.
+
+## Clientes y lealtad
+- [ ] Cliente con 2 sellos: al asignarlo se aplica 10% de descuento.
+- [ ] Cliente con 5 sellos: permite elegir una bebida gratis.
+- [ ] Cliente con 9 sellos: permite elegir una marquesita gratis.
+- [ ] Elegir un regalo y luego tocar **Quitar** al cliente: el regalo sale del ticket y lo demás se queda.
+- [ ] Al cobrar, se le suma una visita.
+- [ ] El botón de WhatsApp abre el mensaje con "Marquesitas TALA".
+- [ ] Con la tarjeta digital conectada: cobrar a un cliente y ver su tarjeta actualizada en el celular.
+- [ ] Registrarse desde el celular: el cliente aparece en Clientes.
+- [ ] Cobrar sin internet y reconectar: la visita se envía sola.
+
+## Historial, reportes y cierre
+- [ ] Reembolsar una venta: regresan las existencias y se quita la visita.
+- [ ] La venta reembolsada no cuenta en las ventas netas de Reportes.
+- [ ] Cerrar turno: la diferencia entre lo esperado y lo contado es correcta.
+- [ ] Reportes → **Exportar a Excel**: el archivo abre con acentos correctos.
+
+## Datos
+- [ ] Cerrar y volver a abrir la app: todo sigue ahí.
+- [ ] Copiar respaldo, cambiar algo y restaurar: todo vuelve a como estaba.
+- [ ] Cerrar turno: aparece un archivo `respaldo-tala-...json` en Descargas.
+- [ ] **Caja → Restaurar respaldo**: elegir ese archivo muestra cuántos productos, ventas y clientes trae, y los recupera.
+- [ ] **Caja → Copias automáticas**: aparece la copia de hoy.
+
+## Diseño
+- [ ] Se ve bien en la tablet y en el celular, en modo claro y en modo oscuro.
+
+## Varios equipos
+
+- [ ] Cobrar en la caja: el pedido llega a cocina en unos segundos.
+- [ ] Tocar Listo en cocina: la caja recibe el aviso.
+- [ ] Cambiar un precio en la computadora: cambia en la caja.
+- [ ] Cobrar sin internet y reconectar: la venta aparece en la computadora una sola vez.
+- [ ] Abrir la app sin internet desde su ícono.
