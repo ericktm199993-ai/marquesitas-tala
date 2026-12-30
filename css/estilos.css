@@ -211,6 +211,13 @@ summary{cursor:pointer;padding:11px 0}
 .ya circle{stroke-dasharray:145;animation:traza .45s ease-out both}
 .ya path{stroke-dasharray:36;animation:traza .3s .35s ease-out both}
 @keyframes traza{from{stroke-dashoffset:145}to{stroke-dashoffset:0}}
-.ped{animation:inSube .3s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:1100px){.aj{grid-template-columns:minmax(0,1fr)}.aj aside{position:static;justify-self:center}}
+
+/* Pedidos por internet */
+nav button{position:relative}
+nav .num{position:absolute;top:3px;right:12px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;padding:0 5px;text-align:center}
+.sub{margin:20px 0 10px;font-size:21px}
+.ped a{color:inherit;display:inline-block;padding:6px 0}
+.hor{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;min-height:44px}
+.hor input[type=time]{width:auto}

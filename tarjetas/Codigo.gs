@@ -80,9 +80,14 @@ function urlsSellos() { return JSON.parse(props().getProperty('SELLOS_URL') || '
 function doPost(e) {
   var d;
   try { d = JSON.parse(e.postData.contents); } catch (x) { return json({ok: false, error: 'formato'}); }
+  // Lo único que se puede pedir sin clave: ver el menú, hacer un pedido y consultar el propio.
+  if (d && /^(menu|pedido|estado)$/.test(d.accion)) {
+    try { return json(d.accion === 'menu' ? menuPublico() : d.accion === 'pedido' ? conCandado(function () { return pedido(d); }) : estadoPublico(d)); }
+    catch (x) { console.error(x); return json({ok: false, error: 'servidor'}); }
+  }
   var clave = prop('CLAVE_CAJA');
   if (!d || !clave || d.clave !== clave) return json({ok: false, error: 'clave'});
-  try { if (d.accion === 'datos') return json(datos(d)); return json(conCandado(function () { return sincronizar(d); })); }
+  try { if (d.accion === 'datos') return json(datos(d)); if (d.accion === 'tienda') return json(conCandado(function () { return ponTienda(d); })); return json(conCandado(function () { return sincronizar(d); })); }
   catch (x) { console.error(x); return json({ok: false, error: 'servidor'}); }
 }
 
@@ -125,6 +130,7 @@ function datos(d) {
   if (!props().getProperty('DATOS')) return {ok: false, error: 'configurar'};
   if (!/^[\w-]{8,40}$/.test(d.dev) || !(d.rev >= 0)) return {ok: false, error: 'formato'};
   if (d.tomar) { props().setProperty('CAJA', d.dev); CacheService.getScriptCache().remove('p_CAJA'); }
+  if (d.dev === prop('CAJA')) CacheService.getScriptCache().put('latido', '1', 300); // la caja está en línea
   var lotes = d.lotes || [];
   if (lotes.length) conCandado(function () { anotarLotes(d, lotes); });
   var rev = revActual();
@@ -150,6 +156,7 @@ function anotarLotes(d, lotes) {
     SpreadsheetApp.flush();
   }
   CacheService.getScriptCache().put('rev', String(ult + nuevos.length), 21600);
+  if (d.dev !== WEB) nuevos.forEach(function (r) { JSON.parse(r[4]).forEach(function (op) { if (/^w:\d+$/.test(op.k) && op.s && op.s.est !== undefined) cambiaEstado(+op.k.slice(2), op.s); }); });
 }
 function leerLotes(desde, rev) {
   var v = hojaDatos().getRange(desde + 2, 1, Math.min(rev - desde, MAX_LOTES), 5).getValues(), f = [], n = 0;
@@ -168,6 +175,126 @@ function prop(n) {
   return v;
 }
 function caben(h, n) { var m = h.getMaxRows(); if (n > m) h.insertRowsAfter(m, n - m + 500); }
+
+/* ---------- Pedidos por internet ----------
+   La caja publica el menú y si la tienda está abierta. El cliente manda un pedido desde la página pedir/,
+   aquí se revisa y se calcula el precio, y entra al mismo registro que ven los equipos. */
+var WEB = 'pedidos-web', ESTADOS = {0: 'Por confirmar', 1: 'En preparación', 2: 'Listo', 3: 'Entregado', 9: 'Cancelado'};
+var COLP = ['numero', 'codigo', 'fecha', 'nombre', 'telefono', 'total', 'pago', 'estado', 'detalle', 'nota'];
+var MAX_PEDIDOS_DIA = 300, PAGOS = ['Efectivo', 'Tarjeta', 'Transferencia'];
+function pestana(n, cols) {
+  var l = SpreadsheetApp.openById(props().getProperty('DATOS')), h = l.getSheetByName(n);
+  if (!h) {
+    h = l.insertSheet(n, l.getNumSheets()); // siempre al final: la primera es el registro
+    h.getRange(1, 1, h.getMaxRows(), cols.length).setNumberFormat('@');
+    h.getRange(1, 1, 1, cols.length).setValues([cols]);
+  }
+  return h;
+}
+function ponTienda(d) {
+  if (d.dev !== prop('CAJA')) return {ok: false, error: 'nocaja'};
+  var t = JSON.stringify(d.t), h = pestana('Tienda', ['menu']), partes = t.match(/[\s\S]{1,45000}/g), ult = h.getLastRow();
+  if (t.length > 95000) return {ok: false, error: 'grande'};
+  if (ult > 1) h.getRange(2, 1, ult - 1, 1).clearContent();
+  h.getRange(2, 1, partes.length, 1).setValues(partes.map(function (p) { return [p]; }));
+  CacheService.getScriptCache().put('tienda', t, 21600);
+  return {ok: true, tienda: 1};
+}
+function tienda() {
+  var c = CacheService.getScriptCache(), t = c.get('tienda');
+  if (t === null) {
+    if (!props().getProperty('DATOS')) return null;
+    var h = pestana('Tienda', ['menu']), n = h.getLastRow() - 1;
+    t = n > 0 ? h.getRange(2, 1, n, 1).getValues().map(function (r) { return r[0]; }).join('') : '';
+    if (t) c.put('tienda', t, 21600);
+  }
+  return t ? JSON.parse(t) : null;
+}
+function abierta(t) { return !!(t && t.on && t.abierta && CacheService.getScriptCache().get('latido')); }
+function menuPublico() {
+  var t = tienda();
+  if (!t || !t.on) return {ok: false, error: 'cerrado'};
+  var a = abierta(t); delete t.banco;
+  t.ok = true; t.abierta = a;
+  return t;
+}
+function pedido(d) {
+  var t = tienda(), c = CacheService.getScriptCache(), cod = String(d.cod || ''), n = limpio(d.n).slice(0, 40), tel = telefono(d.tel);
+  if (d.x || !/^[0-9a-f]{32}$/.test(cod)) return {ok: false, error: 'formato'};
+  var ya = delCodigo(cod);
+  if (ya) return {ok: true, num: ya.num, total: ya.total}; // se perdió la respuesta anterior: no se repite
+  if (!abierta(t)) return {ok: false, error: 'cerrado'};
+  if (n.length < 2) return {ok: false, error: 'nombre'};
+  if (!/^[1-9]\d{9}$/.test(tel)) return {ok: false, error: 'telefono'};
+  if (PAGOS.indexOf(d.pago) < 0 || t.pagos.indexOf(d.pago) < 0) return {ok: false, error: 'pago'};
+  var r = revisa(t, d.items);
+  if (r.error) return r;
+  if (d.total !== r.total) return {ok: false, error: 'precio'};
+  var kt = 'pt_' + tel, nt = +(c.get(kt) || 0), km = 'pm_' + ahora().slice(0, 16), nm = +(c.get(km) || 0), p = props(), dia = ahora().slice(0, 10), pr = (p.getProperty('PED') || '').split('|'), nd = pr[0] === dia ? +pr[1] : 0;
+  if (nt >= 3 || nm >= 12 || nd >= MAX_PEDIDOS_DIA) return {ok: false, error: 'muchos'};
+  var h = pestana('Pedidos', COLP), num = h.getLastRow(), nota = limpio(d.nota, 160), g = hojaDatos();
+
+  caben(h, num + 1);
+  h.getRange(num + 1, 1, 1, COLP.length).setNumberFormat('@').setValues([[String(num), cod, ahora(), n, tel, String(r.total), d.pago, ESTADOS[0], r.detalle, nota]]);
+  anotarLotes({dev: WEB, rev: g.getLastRow() - 1}, [{b: num, ops: [{k: 'w:' + num, n: 1, s: {id: num, ts: Date.now(), n: n, tel: tel, items: r.items, tot: r.total, pago: d.pago, nota: nota, est: 0}}]}]);
+  c.put(kt, String(nt + 1), 3600); c.put(km, String(nm + 1), 90); p.setProperty('PED', dia + '|' + (nd + 1));
+  c.put('w_' + cod, JSON.stringify({num: num, est: 0, total: r.total, pago: d.pago}), 21600);
+  return {ok: true, num: num, total: r.total};
+}
+// El precio siempre se calcula aquí con el menú publicado; lo que mande la página solo se compara.
+function revisa(t, l) {
+  var items = [], det = [], tot = 0, uni = 0, mal = {error: 'menu', ok: false};
+  if (!Array.isArray(l) || !l.length || l.length > 20) return {ok: false, error: 'formato'};
+  for (var i = 0; i < l.length; i++) {
+    var x = l[i] || {}, p = t.prods.filter(function (q) { return q.i === x.i; })[0], q = x.q, o = '', ex = 0;
+    if (!p || p.s) return mal;
+    if (!(q >= 1 && q <= 10) || q % 1) return {ok: false, error: 'formato'};
+    uni += q;
+    if (p.g) { if (x.t !== 'Chico' && x.t !== 'Grande') return mal; o = x.t; if (x.t === 'Grande') ex += p.g - p.p; }
+    if (p.d) { if ([1, 2, 3].indexOf(x.a) < 0) return mal; o += (o ? ' · ' : '') + 'Nivel ' + x.a; }
+    if (p.k) { if (x.k !== 0 && x.k !== 1) return mal; o += (o ? ' · ' : '') + (x.k ? 'Con picante' : 'Sin picante'); }
+    if (x.j !== undefined && x.j !== null) { var j = p.d && t.jel[x.j]; if (!j) return mal; o += ' + ' + j[0]; ex += j[1]; }
+    var e = x.e || [], lista = t.ex[p.x] || [];
+    if (!Array.isArray(e) || e.length > 8) return {ok: false, error: 'formato'};
+    for (var k = 0; k < e.length; k++) {
+      var a = lista.filter(function (y) { return y.i === e[k]; })[0];
+      if (!a || e.indexOf(e[k]) !== k) return mal;
+      o += (o ? ' + ' : 'Con ') + a.n; ex += a.p;
+    }
+    items.push({id: p.i, qty: q, opt: o, ex: ex}); tot += (p.p + ex) * q; det.push(q + ' × ' + p.n + (o ? ' (' + o + ')' : ''));
+  }
+  if (uni > 30) return {ok: false, error: 'grande'};
+  return {items: items, total: Math.round(tot * 100) / 100, detalle: det.join('; ')};
+}
+function delCodigo(cod) {
+  var c = CacheService.getScriptCache(), v = c.get('w_' + cod);
+  if (v !== null) return JSON.parse(v);
+  var h = pestana('Pedidos', COLP), n = h.getLastRow() - 1, m = Math.min(n, 400);
+  if (m < 1) return null;
+  var f = h.getRange(n - m + 2, 1, m, COLP.length).getValues().filter(function (r) { return String(r[1]) === cod; })[0];
+  if (!f) return null;
+  var est = +Object.keys(ESTADOS).filter(function (k) { return String(f[7]).indexOf(ESTADOS[k]) === 0; })[0];
+  v = {num: +f[0], est: est, total: +f[5], pago: String(f[6]), mot: String(f[7]).split(': ')[1] || ''};
+  c.put('w_' + cod, JSON.stringify(v), 21600);
+  return v;
+}
+function cambiaEstado(num, s) {
+  try {
+    var h = pestana('Pedidos', COLP);
+    if (!ESTADOS[s.est] || num + 1 > h.getLastRow()) return;
+    var f = h.getRange(num + 1, 1, 1, COLP.length).getValues()[0], mot = s.est === 9 ? limpio(s.mot) : '';
+    h.getRange(num + 1, 8, 1, 1).setValues([[ESTADOS[s.est] + (mot ? ': ' + mot : '')]]);
+    CacheService.getScriptCache().put('w_' + f[1], JSON.stringify({num: num, est: s.est, total: +f[5], pago: String(f[6]), mot: mot}), 21600);
+  } catch (x) { console.error(x); }
+}
+function estadoPublico(d) {
+  var v = /^[0-9a-f]{32}$/.test(d.cod) && delCodigo(d.cod);
+  if (!v) return {ok: false, error: 'noesta'};
+  var r = {ok: true, num: v.num, est: v.est, total: v.total, pago: v.pago, mot: v.mot || ''}, t = tienda();
+  // La cuenta se muestra hasta que el negocio acepta el pedido.
+  if (v.pago === 'Transferencia' && (v.est === 1 || v.est === 2) && t && t.banco) r.banco = t.banco;
+  return r;
+}
 
 function actualizarTarjetas(t) {
   var conTarjeta = t.filter(function (f) { return f.pendiente === '1' && f.wallet === '1'; });
@@ -352,7 +479,7 @@ function azar() { return Utilities.getUuid().replace(/-/g, ''); }
 function ahora() { return Utilities.formatDate(new Date(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm:ss'); }
 function telefono(p) { p = String(p || '').replace(/\D/g, ''); return p.length === 12 && p.indexOf('52') === 0 ? p.slice(2) : p.slice(0, 15); }
 // Quita signos que una hoja de cálculo tomaría como fórmula.
-function limpio(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, 60); }
+function limpio(s, max) { return String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, max || 60); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

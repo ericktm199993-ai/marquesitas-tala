@@ -63,7 +63,7 @@ function restaurar(t){
  // La conexión es de este equipo, no del respaldo.
  delete d._z;if(antes._z){d._z=JSON.parse(JSON.stringify(antes._z));d.n=Math.max(d.n<SEP?d.n:0,antes.n)}
  // Un respaldo de antes de que existieran los ajustes o los gastos no los borra.
- ['cfg','logo','gastos'].forEach(function(k){if(d[k]===undefined&&antes[k]!==undefined)d[k]=antes[k]});
+ ['cfg','logo','gastos','web'].forEach(function(k){if(d[k]===undefined&&antes[k]!==undefined)d[k]=antes[k]});
  S=d;TD.todos=1;saveTD();var ok=save();if(!ok)S=antes;
  closeM();cart=[];disc=0;cc=null;render();toast(ok?'Respaldo restaurado':'No se pudo guardar el respaldo');
 }

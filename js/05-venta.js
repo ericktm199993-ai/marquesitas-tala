@@ -38,7 +38,7 @@ function guardarTk(coc){
  limpiar();closeM();render();toast(coc?'Ticket guardado y enviado a cocina':'Ticket guardado')}
 function mAb(){modal('<h3>Tickets abiertos</h3>'+S.open.map(function(o){return '<div class="ln"><span class="n">'+E(o.n)+'<br><small class="mut">'+fd(o.ts)+' · '+M(o.tot)+'</small></span><button class="btn txt bad" onclick="mBorrarTk('+o.id+')">Eliminar</button><button class="btn" onclick="abrirTk('+o.id+')">Abrir</button></div>'}).join('')+'<button class="btn txt big" onclick="closeM()">Cerrar</button>')}
 function mBorrarTk(id){var o=S.open.find(function(x){return x.id==id});modal('<h3>¿Eliminar "'+E(o.n)+'"?</h3><p class="mut">Este ticket de '+M(o.tot)+' no se ha cobrado.</p><button class="btn bad big" onclick="borrarTk('+id+')">Sí, eliminar</button><button class="btn txt big" onclick="mAb()">Cancelar</button>')}
-function borrarTk(id){var a=S.open.find(function(x){return x.id==id});if(a&&a.env)aCocina(a.n,[],a.env,{tid:id});S.open=S.open.filter(function(x){return x.id!=id});if(tkId==id)tkId=null;save();closeM();render()}
+function borrarTk(id){webDe(id,9,'Cancelado en el local');var a=S.open.find(function(x){return x.id==id});if(a&&a.env)aCocina(a.n,[],a.env,{tid:id});S.open=S.open.filter(function(x){return x.id!=id});if(tkId==id)tkId=null;save();closeM();render()}
 function abrirTk(id){
  if(cart.length){closeM();return toast('Guarda o cobra primero el ticket actual')}
  var o=S.open.find(function(x){return x.id==id}),n=o.cart.length;
@@ -85,6 +85,7 @@ function cerrarVenta(t,items,pg){
  var ab=tkId&&(S.open||[]).find(function(x){return x.id==tkId});
  aCocina('#'+s.id+(ab?' · '+ab.n:cl?' · '+cl.name:''),cart,ab&&ab.env||{},{sid:s.id});
  if(ab)(S.coc||[]).forEach(function(o){if(o.tid==tkId)o.sid=s.id});
+ if(tkId)webDe(tkId,3);
  if(tkId)S.open=(S.open||[]).filter(function(x){return x.id!=tkId});
  // Si no se pudo guardar, la venta se deshace y el ticket se conserva.
  if(!save()){S=JSON.parse(antes);render();modal('<h3>La venta no se guardó</h3><p>El navegador no pudo guardar los datos. El ticket sigue abierto y la venta <b>no</b> quedó registrada.</p><p class="mut">Copia un respaldo en Ajustes y libera espacio en el dispositivo antes de volver a cobrar.</p><button class="btn pri big" onclick="closeM()">Entendido</button>');return false}

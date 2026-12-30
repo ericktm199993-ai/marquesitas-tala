@@ -13,7 +13,7 @@ function ponImp(k,v){IMP[k]=v;try{localStorage.setItem(KI,JSON.stringify(IMP))}c
 /* Lo que ve la caja. En los demás equipos no hay límite. */
 function diasCaja(){return TD.rol=='caja'?(cfg('caja').dias===undefined?3:cfg('caja').dias):0}
 function aLaVista(ts){var d=diasCaja();return !d||dk(ts)>=dk(Date.now()-(d-1)*864e5)}
-function puede(t){return TD.rol!='caja'||(t=='rep'?!!cfg('caja').rep:t=='prod'?cfg('caja').prod!==0:true)}
+function puede(t){if(t=='ped')return !!(cfg('web').on&&S._z);return TD.rol!='caja'||(t=='rep'?!!cfg('caja').rep:t=='prod'?cfg('caja').prod!==0:true)}
 
 /* PIN: en caja y cocina protege Ajustes y Conexión. */
 var pinOk=0;
@@ -32,7 +32,7 @@ function vAj(){
  '<section class="card"><h3>Ticket</h3>'+pal('tk','logo','Mostrar logo',1)+pal('tk','cli','Mostrar nombre del cliente',1)+pal('tk','sellos','Mostrar sus visitas de la tarjeta de lealtad',1)+pal('tk','qr','Mostrar código para calificar en Google Maps',1)+
  campo('tk','extra','Texto adicional',{area:1,ej:'Horario, promociones, clave del Wi‑Fi, facturación…'})+campo('tk','fin','Despedida',{ej:'¡Gracias por tu visita!'})+
  '<div class="row"><label class="btn" style="margin:0;color:inherit;font-size:inherit">'+(S.logo?'Cambiar logo del ticket':'Usar otro logo en el ticket')+'<input type="file" accept="image/*" hidden onchange="ponLogo(this)"></label>'+(S.logo?'<button class="btn txt" onclick="delete S.logo;save();render()">Usar el original</button>':'')+'</div></section>'+
- '<section class="card"><h3>Impresora de este equipo</h3><p class="mut">Conéctala primero en los ajustes de la tablet o computadora. Aquí eliges el papel.</p><div class="roles" style="grid-template-columns:1fr 1fr">'+[[80,'Papel de 80 mm'],[58,'Papel de 58 mm']].map(function(x){return '<button class="btn '+(IMP.ancho==x[0]?'pri':'')+'" onclick="ponImp(\'ancho\','+x[0]+')">'+x[1]+'</button>'}).join('')+'</div><label class="pal"><input type="checkbox" '+(IMP.auto?'checked':'')+' onchange="ponImp(\'auto\',this.checked?1:0)">Abrir la impresión después de cada cobro</label><button class="btn big" onclick="imprime(ventaEj())">Imprimir prueba</button></section>'+
+ ajWeb()+'<section class="card"><h3>Impresora de este equipo</h3>'+ajImp()+'<div class="roles" style="grid-template-columns:1fr 1fr">'+[[80,'Papel de 80 mm'],[58,'Papel de 58 mm']].map(function(x){return '<button class="btn '+(IMP.ancho==x[0]?'pri':'')+'" onclick="ponImp(\'ancho\','+x[0]+')">'+x[1]+'</button>'}).join('')+'</div><label class="pal"><input type="checkbox" '+(IMP.auto?'checked':'')+' onchange="ponImp(\'auto\',this.checked?1:0)">Imprimir después de cada cobro</label><button class="btn big" onclick="imprime(ventaEj())">Imprimir prueba</button></section>'+
  '<section class="card"><h3>Transferencias</h3><p class="mut">Se muestran al cobrar con transferencia, para dictarlos o enseñarlos.</p>'+campo('banco','b','Banco')+campo('banco','t','A nombre de')+'<label>CLABE (18 números)<input style="margin-top:5px" inputmode="numeric" autocomplete="off" value="'+E(b.c||'')+'" onchange="ponClabe(this)"></label></section>'+
  '<section class="card"><h3>Calificaciones en Google Maps</h3><p class="mut">En tu Perfil de Negocio de Google toca <b>Pedir opiniones</b>, copia el enlace y pégalo aquí. Aparecerá como código en el ticket, al terminar de cobrar y en el mensaje de WhatsApp.</p><label>Enlace para opinar<input style="margin-top:5px" type="url" value="'+E(m)+'" onchange="ponMaps(this)"></label>'+(m?'<button class="btn big" onclick="mCalif()">Ver código</button>':'')+'</section>'+
  (TD.rol=='caja'?'':'<section class="card"><h3>Qué puede ver la tablet de Caja</h3><p class="mut">Esta computadora siempre ve todo. Cocina solo ve pedidos.</p><label>Ventas y turnos<select style="margin-top:5px" onchange="ponCfg(\'caja\',\'dias\',+this.value)">'+[[1,'Solo los de hoy'],[3,'Últimos 3 días'],[7,'Últimos 7 días'],[0,'Todos']].map(function(x){return '<option value="'+x[0]+'"'+(d==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+pal('caja','prod','Puede cambiar productos y precios',1)+pal('caja','rep','Puede ver las estadísticas de ventas',0)+
@@ -70,5 +70,6 @@ function ticketHtml(s){
  (si('sellos')&&vis>0?'<p class="c">Tarjeta de lealtad: '+vis+' de 10 visitas</p>':'')+(t.extra?'<p class="c lin pre">'+E(t.extra)+'</p>':'')+
  (si('qr')&&(S.cfg||{}).maps?'<p class="c lin">¿Nos calificas en Google?</p><div class="qr">'+qrSvg(S.cfg.maps)+'</div>':'')+'<p class="c">'+E(t.fin||'¡Gracias por tu visita!')+'</p>'}
 function imprime(s){
+ if(IMP.modo=='bt'||IMP.modo=='rawbt')return directo(s);
  var d=$('#imp');d.className='tkp w'+IMP.ancho;d.innerHTML=ticketHtml(s);var i=d.querySelector('img'),ya=function(){window.print()};
  if(i&&i.decode)i.decode().then(ya,ya);else ya()}

@@ -48,3 +48,12 @@ El programa queda visible para cualquiera. Tus ventas, clientes y claves no se s
 ## Actualizaciones
 
 Al publicar una versión nueva, cada equipo muestra **Hay una versión nueva → Actualizar**; cocina se actualiza sola. Los datos no se tocan. Quien publica debe cambiar `VERSION` en `sw.js`.
+
+## Parte 4 · Pedidos por internet
+
+1. Copia otra vez `tarjetas/Codigo.gs` a tu proyecto de Google, guarda y publica: **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar**. No hace falta ejecutar **configurar**.
+2. En la app, **Ajustes**: escribe tu CLABE en **Transferencias** (si la aceptas) y, en **Pedidos por internet**, tu WhatsApp y tu horario. Activa **Recibir pedidos por internet**.
+3. Abre el turno en la tablet de Caja. La página se abre sola y se cierra al cerrar el turno, o si la tablet lleva unos 5 minutos sin conexión.
+4. **Enlace y código de la página** da el enlace para tus redes y Google Maps.
+
+Cada pedido queda en Google Drive, en "Datos de la app (no editar)", pestaña **Pedidos**. Contiene nombres y teléfonos: no la compartas.

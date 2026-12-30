@@ -65,3 +65,13 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Con PIN guardado, la tablet lo pide en Ajustes y en Conexión.
 - [ ] **Escanear tarjeta** encuentra al cliente (tablet Android).
 - [ ] **Ajustes → Imprimir prueba** sale completo en la impresora térmica.
+
+## Pedidos por internet e impresora
+
+- [ ] Sin turno, la página dice **Cerrado**; al abrir turno, **Abierto** (puede tardar unos segundos).
+- [ ] Un pedido suena en la caja y aparece en **Pedidos** con el mismo total que vio el cliente.
+- [ ] **Confirmar por WhatsApp** abre el chat del negocio con el pedido escrito.
+- [ ] Al aceptarlo llega a cocina; con **Listo**, el cliente lo ve en su página.
+- [ ] Con transferencia, la CLABE aparece solo después de aceptar.
+- [ ] **Entregar y cobrar** abre el cobro con la forma de pago elegida.
+- [ ] **Imprimir prueba** en la térmica: acentos, logo y código QR completos.

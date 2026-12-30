@@ -45,7 +45,10 @@ Para abrirlo: doble clic en `index.html`. No separes ese archivo de las carpetas
 | `js/20-qr.js` | Códigos QR y lectura de la tarjeta con la cámara |
 | `js/21-ganancias.js` | Gastos y ganancia real |
 | `js/22-dividir.js` | Dividir la cuenta |
-| `js/23-inicio.js` | Arranque de la app |
+| `js/23-pedidos.js` | Pedidos por internet: pantalla, menú publicado y ajustes |
+| `js/24-impresora.js` | Impresión directa en la térmica |
+| `js/25-inicio.js` | Arranque de la app |
+| `pedir/` | Página donde piden los clientes |
 | `INSTALAR.md` | Pasos para poner la app en las tablets |
 | `tarjetas/Codigo.gs` | Sistema de tarjetas: se pega en tu cuenta de Google |
 | `tarjetas/GUIA.md` | Pasos para poner en marcha las tarjetas |

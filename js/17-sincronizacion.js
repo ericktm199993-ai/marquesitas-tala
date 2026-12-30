@@ -8,7 +8,7 @@
 var prev={},sT=null,sYa=false,sErr='',sFalla=0,rePend=false,TOPE=3200000,SEP=1e6;
 function esCaja(){return !TD.rol||TD.rol=='caja'}
 function dePedidos(){return TD.rol=='cocina'}
-var LISTAS={p:['products',function(p){return p.id}],v:['sales',function(s){return s.id+'-'+s.ts}],c:['cli',function(c){return c.id}],h:['shifts',function(h){return h.ts}],o:['open',function(o){return o.id}],k:['coc',function(k){return k.id}],g:['gastos',function(g){return g.id}]};
+var LISTAS={p:['products',function(p){return p.id}],v:['sales',function(s){return s.id+'-'+s.ts}],c:['cli',function(c){return c.id}],h:['shifts',function(h){return h.ts}],o:['open',function(o){return o.id}],k:['coc',function(k){return k.id}],g:['gastos',function(g){return g.id}],w:['web',function(w){return w.id}]};
 function plano(){
  var m={};
  Object.keys(LISTAS).forEach(function(t){(S[LISTAS[t][0]]||[]).forEach(function(o){m[t+':'+LISTAS[t][1](o)]=o})});
@@ -52,6 +52,7 @@ function aplicar(op,m,pend,av){
  if(op.x){if(o){S[n].splice(S[n].indexOf(o),1);delete m[k]}return}
  if(!o){if(!op.n)return;o={};(S[n]=S[n]||[]).push(o);m[k]=o;if(t=='k'&&!op.s.est)av.nuevo=op.s}
  else if(t=='k'&&op.s&&op.s.est==2&&o.est!=2)av.listo=o;
+ if(t=='w'&&op.n)av.ped=op.s;
  Object.keys(op.s||{}).forEach(function(c){if(pend[k+'|'+c])return;if(op.s[c]===null)delete o[c];else o[c]=op.s[c]});
  if(op.i)o.stock=(o.stock||0)+op.i}
 
@@ -67,7 +68,7 @@ function recibir(r){
   S.sales.sort(function(a,b){return a.ts-b.ts});S.shifts.sort(function(a,b){return a.ts-b.ts});ajustaN();
   cart=cart.filter(function(c){return prod(c.id)});if(cc&&!CL(cc))cc=null;if(tkId&&!(S.open||[]).some(function(o){return o.id==tkId}))tkId=null;
   recortar()}
- crudo();
+ crudo();if(hubo)webAlDia();
  if(hubo){if(typeof copiaPronto=='function'&&!dePedidos())copiaPronto();repinta();avisos(av)}
  return hubo}
 // La caja lleva la numeración de los tickets; los demás equipos usan números muy altos para no repetir.
@@ -92,20 +93,20 @@ function pedir(d,url,clave){
 function mensaje(e){return e.mio?e.message:'Sin conexión. Los cambios se mandan al volver el internet.'}
 
 function pronto(ms){clearTimeout(sT);sT=setTimeout(datosSinc,ms)}
-// Un equipo que venía de una versión sin gastos ni ajustes los recupera del registro, una sola vez.
+// Un equipo que venía de una versión sin gastos, ajustes o pedidos los recupera del registro, una sola vez.
 function ponerAlDia(){
- var z=S._z,ops=[];sYa=true;
+ var z=S._z,ops=[],que=z.esq?/^w:/:/^(g:|w:|x:cfg|x:logo)/;sYa=true;
  var lee=function(r){return pedir({dev:z.dev,rev:r,lotes:[]}).then(function(x){
-  x.filas.forEach(function(f){if(f[0]<=z.rev&&f[1]!=z.dev)f[3].forEach(function(op){if(/^(g:|x:cfg|x:logo)/.test(op.k))ops.push(op)})});
+  x.filas.forEach(function(f){if(f[0]<=z.rev&&f[1]!=z.dev)f[3].forEach(function(op){if(que.test(op.k))ops.push(op)})});
   var u=x.filas.length?x.filas[x.filas.length-1][0]:z.rev;return u<z.rev&&x.filas.length?lee(u):0})};
  return lee(0).then(function(){
   sYa=false;if(!S._z||S._z.dev!=z.dev)return false;
   var m=plano(),p=pendientes();ops.forEach(function(op){aplicar(op,m,p,{});if(m[op.k])prev[op.k]=foto(m[op.k]);else delete prev[op.k]});
-  S._z.esq=2;crudo();if(ops.length)repinta();return datosSinc()
+  S._z.esq=3;crudo();if(ops.length)repinta();return datosSinc()
  }).catch(function(e){sYa=false;sErr=mensaje(e);sFalla++;pintaEst();pronto(Math.min(60000,5000*sFalla));return false})}
 function datosSinc(){
  if(!S._z||sYa)return Promise.resolve(false);
- if(!S._z.esq){clearTimeout(sT);return ponerAlDia()}
+ if(!(S._z.esq>=3)){clearTimeout(sT);return ponerAlDia()}
  clearTimeout(sT);
  var z=S._z,l=z.out.slice(0,6);
  if(l.length){z.env=Math.max(z.env,l[l.length-1].b);if(!crudo()){pronto(15000);return Promise.resolve(false)}}
@@ -116,7 +117,7 @@ function datosSinc(){
   if(TD.rol=='caja'&&r.caja&&r.caja!=z.dev){TD.rol='consulta';tab='rep';saveTD();modal('<h3>Este equipo ya no es la caja</h3><p>Otro equipo quedó como caja. Aquí puedes consultar todo, pero no cobrar.</p><button class="btn pri big" onclick="closeM();render()">Entendido</button>')}
   recibir(r);
   z=S._z;var sigue=r.mas||z.out.length;z.lista=!r.mas;pintaEst();
-  if(!r.mas&&TD.rol=='caja')sincPronto();
+  if(!r.mas&&TD.rol=='caja'){sincPronto();pubTienda()}
   pronto(sigue?100:cada());return true;
  }).catch(function(e){sYa=false;sErr=mensaje(e);sFalla++;pintaEst();pronto(Math.min(60000,5000*sFalla));return false})}
 // Cada cuánto se preguntan novedades. Lo propio se manda al momento.
@@ -177,7 +178,7 @@ function unir(){
   if(!c.mismo){
    if(!c.sube)S={n:100,shift:null,shifts:[],sales:[],products:[],cli:[]};
    else S=JSON.parse(JSON.stringify(S));
-   S._z={dev:uidNuevo(),rev:0,b:0,env:0,out:[],esq:2};prev={};
+   S._z={dev:uidNuevo(),rev:0,b:0,env:0,out:[],esq:3};prev={};
    if(!c.sube)prev=fotos();
    S.cli.forEach(function(x){delete x.sy});limpiar()}
   if(c.rol!='caja'&&S.n<SEP)S.n=SEP*(1+Math.floor(Math.random()*9e6));
