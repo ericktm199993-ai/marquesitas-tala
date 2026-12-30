@@ -86,13 +86,14 @@ html{scroll-behavior:smooth}
 #brand h1{animation:revela .9s 1.35s cubic-bezier(.4,0,.2,1) both}
 @keyframes revela{from{clip-path:inset(-5% 100% -5% 0);opacity:0}to{clip-path:inset(-5% -2% -5% 0)}}
 /* Bienvenida */
-#velo{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 45%,#FFFCF7,var(--bg) 70%)}
+#velo{position:fixed;inset:0;z-index:20;background:var(--bg)}
+#velo:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#FFFCF7,var(--bg) 70%);transition:opacity .8s}
+#velo:before{content:"";position:absolute;left:0;right:0;top:-15px;height:30px;opacity:0;background:linear-gradient(#FFF6E6,#F6DDB5 35%,#E9BE82 72%,#C98F4B);box-shadow:0 12px 22px rgba(67,33,31,.2);transition:opacity .2s}
+.pasa #velo{pointer-events:none}.pasa #velo:after{opacity:0}.rollo #velo:before{opacity:1}
 .hola:not(.pasa){overflow:hidden}
-.hola header{position:relative;z-index:21;pointer-events:none}
+.hola #brand{position:relative;z-index:21}
 .hola:not(.arma) #brand *{animation-play-state:paused}
-.hola #cd,.hola main{opacity:0}
-.pasa #velo{opacity:0;transition:opacity .8s .1s ease-in-out;pointer-events:none}
-.pasa #cd,.pasa main{opacity:1;transition:opacity .7s .35s ease-out}.pasa #cd{transition:opacity .45s .85s ease-out}
+
 .cats+h2{margin-top:30px}
 .esp{opacity:0}
 .llega{animation:llega .45s cubic-bezier(.2,.9,.3,1) both}

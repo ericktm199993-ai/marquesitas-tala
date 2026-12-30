@@ -16,26 +16,34 @@ function late(e,c){if(!e||QUIETO)return;e.classList.remove(c);void e.offsetWidth
 // Cada producto entra una sola vez, al llegar a la pantalla.
 var mira=QUIETO?null:new IntersectionObserver(function(l){var n=0;l.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;mira.unobserve(e);vistos[e.dataset.v]=1;e.style.animationDelay=Math.min(n++,7)*55+'ms';e.classList.add('llega');e.classList.remove('esp')})},{rootMargin:'0px 0px -20px'});
 function entran(){if(!mira||HOLA)return;mira.disconnect();document.querySelectorAll('#m [data-v]').forEach(function(e){if(!vistos[e.dataset.v]){e.classList.add('esp');mira.observe(e)}})}
-/* Bienvenida: el logo se arma al centro y luego se desliza a su lugar mientras aparece el menú, que carga por detrás.
+// La página siempre abre desde arriba, aunque antes se haya quedado en otra parte.
+try{history.scrollRestoration='manual'}catch(e){}
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+window.scrollTo(0,0);
+function irCat(i){var h=$('#c'+i);if(h)h.scrollIntoView({behavior:QUIETO?'auto':'smooth'});return false}
+/* Bienvenida: primero solo el logo y el nombre en grande; luego suben a su lugar y el menú se desenrolla hacia abajo.
    Se toca para saltarla. Quien vuelve a ver un pedido en curso entra directo. */
 var HOLA=!(P&&P.num&&P.est<3);
 (function(){
  var B=document.body,b=$('#brand'),v=$('#velo'),t0,fin=false;
  function quita(){B.classList.remove('hola','arma');b.style.transform='';v.remove();removeEventListener('resize',centra)}
  function centra(){
-  b.style.transform='none';var r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,k=Math.min(1.45,W*.78/r.width,innerHeight*.7/r.height);
+  b.style.transform='none';var r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,k=Math.min(2.6,W*.82/r.width,innerHeight*.74/r.height);
   b.style.transform='translate('+(W/2-r.left-r.width/2)+'px,'+(innerHeight/2-r.top-r.height/2)+'px) scale('+k+')'}
+ // Cada paso espera a que termine el anterior, también en un teléfono lento. A los 4 segundos sigue de todos modos.
+ function luego(a,f){var t=setTimeout(g,4000),y=false;function g(){if(y)return;y=true;clearTimeout(t);f()}a.onfinish=g}
  function sale(){
   if(fin)return;fin=true;clearTimeout(t0);HOLA=false;window.scrollTo(0,0);
   if(QUIETO)return quita();
-  var de=b.style.transform;entran();B.classList.add('pasa');b.style.transform='';
-  b.animate([{transform:de},{transform:'none'}],{duration:950,easing:'cubic-bezier(.65,0,.2,1)'});
-  setTimeout(function(){quita();B.classList.remove('pasa')},1350)}
+  var de=b.style.transform;B.classList.add('pasa');b.style.transform='';
+  luego(b.animate([{transform:de},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.65,0,.2,1)'}),function(){
+   entran();B.classList.add('rollo');
+   luego(v.animate([{transform:'translateY('+b.getBoundingClientRect().bottom+'px)'},{transform:'translateY('+(innerHeight+60)+'px)'}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}),function(){quita();B.classList.remove('pasa','rollo')})})}
  if(!HOLA)return quita();
- try{history.scrollRestoration='manual'}catch(e){}
- window.scrollTo(0,0);centra();addEventListener('resize',centra);v.onclick=b.onclick=sale;
+ centra();addEventListener('resize',centra);v.onclick=b.onclick=sale;
  // Espera la letra del nombre, sin detenerse si el internet es lento.
- var ya=false,arma=function(){if(ya||fin)return;ya=true;centra();B.classList.add('arma');t0=setTimeout(sale,QUIETO?1600:2700)};
+ var ya=false,arma=function(){if(ya||fin)return;ya=true;centra();B.classList.add('arma');t0=setTimeout(sale,QUIETO?2000:7000)};
+ $('#marca').addEventListener('animationend',function(e){if(e.target==this&&!fin){clearTimeout(t0);t0=setTimeout(sale,900)}});
  setTimeout(arma,1200);if(document.fonts&&document.fonts.load)document.fonts.load('100px Marcellus').then(arma,arma);else arma()})();
 // Marca en la barra la categoría que se está viendo.
 var espia=0;
@@ -75,7 +83,7 @@ function pinta(){
  var ar=function(c){return T.prods.find(function(p){return p.c==c&&p.a})},de=function(c){return T.prods.filter(function(p){return p.c==c}).sort(function(a,b){return (b.m||0)-(a.m||0)})},va=function(c){return ar(c)?2:/marquesita/i.test(c)?1:0};
  cs.sort(function(a,b){return va(b)-va(a)});
  $('#m').innerHTML=cabeza()+(P&&P.num&&P.est<3?'<button class="b" onclick="verPed()">Ver mi pedido P-'+P.num+'</button>':'')+
- '<nav class="cats" aria-label="Categorías">'+cs.map(function(c,i){return '<a href="#c'+i+'">'+E(ar(c)?ar(c).a:c)+'</a>'}).join('')+'</nav>'+
+ '<nav class="cats" aria-label="Categorías">'+cs.map(function(c,i){return '<a href="#c'+i+'" onclick="return irCat('+i+')">'+E(ar(c)?ar(c).a:c)+'</a>'}).join('')+'</nav>'+
  cs.map(function(c,i){return '<h2 id="c'+i+'" data-v="'+E(c)+'">'+E(ar(c)?ar(c).a:c)+'</h2>'+de(c).map(function(p){return '<button class="p'+(p.a?' dest':'')+'" data-v="'+p.i+'" '+(p.s?'disabled':'')+' onclick="elige('+p.i+')"><span><b>'+E(p.a?'Elige tus ingredientes':p.n)+'</b><small>'+(p.s?'Agotado':p.t?E(p.t):p.a?'Marquesita recién hecha, a tu gusto':p.m?'Al mismo precio que una de un solo sabor':p.x=='m'&&T.ex.m.length?'Agrega tus ingredientes':'')+'</small></span><em>'+M(p.p)+(p.g?' – '+M(p.g):'')+'</em></button>'}).join('')}).join('')+
  (T.ex.m.length?'<h2>Ingredientes para tu marquesita</h2><div class="ing">'+T.ex.m.map(function(x){return E(x.n)+' <small style="color:var(--mut)">+'+M(x.p)+'</small>'}).join(' · ')+'</div>':'');
  entran();marcaCat();barra()}

@@ -90,5 +90,6 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 
 ## Bienvenida de la página
 
-- [ ] Al abrir la página se arma el logo, sale el nombre y se desliza a su lugar; al tocar se salta.
+- [ ] Al abrir la página salen solo el logo y el nombre en grande, suben a su lugar y el menú se desenrolla; al tocar se salta.
+- [ ] La página abre siempre desde arriba, aunque se recargue estando en Bebidas.
 - [ ] Con un pedido en curso, la página abre directo en ese pedido.
