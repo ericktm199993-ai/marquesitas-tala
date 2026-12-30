@@ -30,7 +30,7 @@ Para abrirlo: doble clic en `index.html`. No separes ese archivo de las carpetas
 | `js/05-venta.js` | Venta: buscador, tamaño, azúcar, jelly, picante, tickets abiertos y cobro |
 | `js/06-productos.js` | Alta, edición y borrado de productos |
 | `js/07-ajustes.js` | Ajustes: negocio, ticket, impresora, CLABE, Google Maps, permisos y PIN |
-| `js/08-inventario.js` | Existencias y ajustes |
+| `js/08-inventario.js` | Qué hay hoy (jellys, toppings, ingredientes) y existencias |
 | `js/09-historial.js` | Ventas anteriores, reembolsos e impresión del ticket |
 | `js/10-reportes.js` | Reportes y exportación a Excel |
 | `js/11-caja.js` | Turnos y movimientos de efectivo |

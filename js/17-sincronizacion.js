@@ -117,7 +117,7 @@ function datosSinc(){
   if(TD.rol=='caja'&&r.caja&&r.caja!=z.dev){TD.rol='consulta';tab='rep';saveTD();modal('<h3>Este equipo ya no es la caja</h3><p>Otro equipo quedó como caja. Aquí puedes consultar todo, pero no cobrar.</p><button class="btn pri big" onclick="closeM();render()">Entendido</button>')}
   recibir(r);
   z=S._z;var sigue=r.mas||z.out.length;z.lista=!r.mas;pintaEst();
-  if(!r.mas&&TD.rol=='caja'){if(!z.out.length)catalogo2();sincPronto();pubTienda()}
+  if(!r.mas&&TD.rol=='caja'){if(!z.out.length){catalogo2();catalogo3()}sincPronto();pubTienda()}
   pronto(sigue?100:cada());return true;
  }).catch(function(e){sYa=false;sErr=mensaje(e);sFalla++;pintaEst();pronto(Math.min(60000,5000*sFalla));return false})}
 // Cada cuánto se preguntan novedades. Lo propio se manda al momento.

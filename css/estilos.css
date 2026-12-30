@@ -184,8 +184,8 @@ summary{cursor:pointer;padding:11px 0}
 
 /* Movimiento: la marquesita se arma al abrir; lo demás son transiciones cortas */
 #intro{position:fixed;inset:0;z-index:50;background:#F6EEE2;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:inVa .35s 1.600s ease-in both}
-#intro svg{width:min(210px,46vw);overflow:visible}
-#intro p{font:400 28px Marcellus,Georgia,serif;color:#43211F;margin:16px 0 0;animation:inSube .5s .95s ease-out both}
+#intro svg:first-child{width:min(210px,46vw);overflow:visible}
+#intro .nom{width:min(190px,42vw);margin:14px 0 0;fill:#43211F;font-family:Marcellus,Georgia,serif;animation:inSube .5s .95s ease-out both}
 #intro g{transform-box:fill-box}
 .in-cono{transform-origin:50% 100%;animation:inCono .45s cubic-bezier(.2,1.300,.4,1) both}
 .in-rollo{transform-origin:0 50%;animation:inRollo .5s .3s cubic-bezier(.3,.9,.3,1) both}
@@ -221,3 +221,7 @@ nav .num{position:absolute;top:3px;right:12px;min-width:18px;height:18px;border-
 .ped a{color:inherit;display:inline-block;padding:6px 0}
 .hor{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;min-height:44px}
 .hor input[type=time]{width:auto}
+
+/* Qué hay hoy */
+.hoy{max-width:820px}.hoy h3{margin:0;font-size:21px}.hoy>p{margin:4px 0 12px}.hoy .quien{margin:7px 0 8px}
+.hoy .quien button:not(.on){text-decoration:line-through}

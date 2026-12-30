@@ -17,12 +17,12 @@ function verCat(c,si){var o=Object.assign({},ocultas());if(si)delete o[c];else o
 // En la página todas las bebidas van en una sola categoría.
 function catWeb(c){return /^BEBIDAS/.test(c)?'Bebidas':bonito(c)}
 function tiendaDe(){
- var c=cfg('web'),b=cfg('banco'),n=cfg('neg'),oc=ocultas(),nom=bonito,hay=function(p){return !p.nw&&!(p.track&&p.stock<=0)},ex=function(f){return S.products.filter(function(p){return hay(p)&&f(p)}).map(function(p){return{i:p.id,n:nom(p.name),p:p.price}})};
+ var c=cfg('web'),b=cfg('banco'),n=cfg('neg'),oc=ocultas(),nom=bonito,hay=function(p){return !p.nw&&!noHay(p)},ex=function(f){return S.products.filter(function(p){return hay(p)&&f(p)}).map(function(p){return{i:p.id,n:nom(p.name),p:p.price}})};
  var bx=ex(function(p){return p.name.indexOf('1. ')==0&&!/JELLY/.test(p.name)&&/BEBIDA/.test(p.cat)}),sab=sabores().filter(function(p){return !p.nw}).map(function(p){return{i:p.id,n:nom(p.name),p:0}});
  var frio={};S.products.forEach(function(p){if(p.cat=='BEBIDAS PREPARADAS')frio[p.name]=1});
- return{on:c.on&&c.wa&&pagosWeb().length?1:0,abierta:S.shift&&!c.pausa?1:0,neg:{n:n.n||'Marquesitas TALA',dir:n.dir||'',maps:(S.cfg||{}).maps||''},wa:c.wa||'',msg:c.msg||'',hor:c.hor||{},pagos:pagosWeb(),jel:JEL,
+ return{on:c.on&&c.wa&&pagosWeb().length?1:0,abierta:S.shift&&!c.pausa?1:0,neg:{n:n.n||'Marquesitas TALA',dir:n.dir||'',maps:(S.cfg||{}).maps||''},wa:c.wa||'',msg:c.msg||'',hor:c.hor||{},pagos:pagosWeb(),jel:jels().map(function(j){return hayJel(j)?[j[0],j[1]]:null}),
   prods:S.products.filter(function(p){return !esExtra(p)&&!p.nw&&!oc[p.cat]&&(!p.mez||sab.length>1)}).map(function(p){var o={i:p.id,n:nom(p.name),c:catWeb(p.cat),p:p.price};if(p.cat=='BEBIDAS CALIENTES'&&frio[p.name])o.n+=' caliente';
-   if(p.name.toUpperCase()=='MARQUESITA')o.a='Arma tu propia marquesita';if(p.mez)o.m=1;if(p.pg>0)o.g=p.pg;if(p.dul)o.d=1;if(p.pic)o.k=1;if(p.des)o.t=p.des;if(p.track&&p.stock<=0)o.s=1;if(/MARQUESITA/.test(p.cat.toUpperCase()))o.x='m';else if(p.mez)o.x='z';else if(p.dul)o.x='b';return o}),
+   if(p.name.toUpperCase()=='MARQUESITA')o.a='Arma tu propia marquesita';if(p.mez)o.m=1;if(p.pg>0)o.g=p.pg;if(p.dul)o.d=1;if(p.pic)o.k=1;if(p.des)o.t=p.des;if(noHay(p))o.s=1;if(/MARQUESITA/.test(p.cat.toUpperCase()))o.x='m';else if(p.mez)o.x='z';else if(p.dul)o.x='b';return o}),
   // La mezcla usa los sabores como extras sin costo, seguidos de los extras normales.
   sab:sab.map(function(x){return x.i}),
   ex:{m:ex(function(p){return p.cat=='INGREDIENTES'&&p.name.indexOf('1. ')!=0}),b:bx,z:sab.concat(bx)},
@@ -41,7 +41,7 @@ function telB(t){return t.replace(/^(\d\d)(\d{4})(\d{4})$/,'$1 $2 $3')}
 function vPed(){
  var l=(S.web||[]).slice().sort(function(a,b){return a.ts-b.ts}),c=cfg('web'),caja=TD.rol=='caja',g=function(f){return l.filter(f)},hoy=dk(Date.now());
  var gr=[['Por confirmar',g(function(w){return !w.est})],['En preparación',g(function(w){return w.est==1})],['Listos para entregar',g(function(w){return w.est==2})]],fin=g(function(w){return w.est>2&&dk(w.ts)==hoy}).reverse();
- return '<div class="cab"><h2>Pedidos</h2>'+(caja?'<button class="btn txt" onclick="sonar()">'+(son?'Sonido activado':'Activar sonido')+'</button>':'')+'<button class="btn" onclick="ponCfg(\'web\',\'pausa\','+(c.pausa?0:1)+');render()">'+(c.pausa?'Volver a recibir':'Pausar pedidos')+'</button></div>'+
+ return '<div class="cab"><h2>Pedidos</h2>'+(caja?'<button class="btn txt" onclick="sonar()">'+(son?'Sonido activado':'Activar sonido')+'</button>':'')+'<button class="btn" onclick="ponCfg(\'web\',\'pausa\','+(c.pausa?0:1)+');render()">'+(c.pausa?'Volver a recibir':'Pausar pedidos')+'</button><button class="btn" onclick="go(\'inv\')">Qué hay hoy</button></div>'+
  '<p class="'+(tErr?'low':'mut')+'">'+(tErr||(!S.shift?'La página está cerrada: se abre al abrir el turno en la caja.':c.pausa?'Pausaste los pedidos. La página se ve cerrada.':'La página está abierta y recibe pedidos.'))+'</p>'+
  (gr.some(function(x){return x[1].length})?gr.map(function(x){return x[1].length?'<h3 class="sub">'+x[0]+' <span class="mut">'+x[1].length+'</span></h3><div class="coc">'+x[1].map(tarjPed).join('')+'</div>':''}).join(''):'<p class="vac" style="height:auto;min-height:34vh">No hay pedidos por atender.</p>')+
  (fin.length?'<div class="card tw" style="margin-top:18px"><b>Terminados hoy</b><table>'+fin.map(function(w){return '<tr><td>P-'+w.id+'</td><td>'+E(w.n)+'</td><td class="mut">'+(w.est==3?'Entregado':'Cancelado'+(w.mot?': '+E(w.mot):''))+'</td><td class="r">'+M(w.tot)+'</td></tr>'}).join('')+'</table></div>':'')}

@@ -81,3 +81,9 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Cada bebida sale una sola vez y pregunta chico o grande.
 - [ ] **Mezcla de dos sabores** pide dos sabores distintos y cuesta lo mismo que una bebida normal.
 - [ ] La página no muestra embotelladas; en **Ajustes → Categorías que se ven en la página** se pueden volver a mostrar.
+
+## Qué hay hoy
+
+- [ ] En **Inventario → Qué hay hoy**, al apagar un jelly deja de salir en la caja y en la página.
+- [ ] Un topping, ingrediente o bebida apagado no se puede pedir; al prenderlo vuelve.
+- [ ] Si algo se apaga mientras un cliente arma su pedido, la página lo quita y le avisa.

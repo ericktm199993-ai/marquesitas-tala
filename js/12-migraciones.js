@@ -22,7 +22,12 @@ function catalogo2(){
  S.cfg=Object.assign({},S.cfg,{cat2:1});
  if(!save()){S=JSON.parse(antes);return false}
  TD.cat2=1;saveTD();render();return true}
+// Las perlas de mora azul quedan apagadas hasta nuevo aviso. Una sola vez: después se manejan en "Qué hay hoy".
+function catalogo3(){
+ if((S.cfg||{}).cat3||TD.cat3||cart.length)return;
+ S.products.forEach(function(p){if(/^1\. PERLAS DE MORA AZUL$/i.test(p.name))p.na=1});
+ S.cfg=Object.assign({},S.cfg,{cat3:1});if(save()){TD.cat3=1;saveTD()}}
 // Sabores que se pueden mezclar: las bebidas preparadas con tamaño chico y grande.
-function sabores(){return S.products.filter(function(p){return p.cat=='BEBIDAS PREPARADAS'&&!p.mez&&p.name.indexOf('1. ')!=0&&!(p.track&&p.stock<=0)}).sort(function(a,b){return a.name<b.name?-1:1})}
+function sabores(){return S.products.filter(function(p){return p.cat=='BEBIDAS PREPARADAS'&&!p.mez&&p.name.indexOf('1. ')!=0&&!noHay(p)}).sort(function(a,b){return a.name<b.name?-1:1})}
 function bonito(s){s=s.replace(/^1\. /,'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
 if(!S.cli)S.cli=[];
