@@ -27,10 +27,11 @@ function cabeza(){
  return (T.abierta?(T.msg?'<div class="av">'+E(T.msg)+'</div>':''):'<div class="av"><b>Ahora no estamos recibiendo pedidos.</b><br>Puedes ver el menú'+(px?'. Abrimos '+px:'')+'.</div>')+(d.length?'<details><summary>Ver horario</summary>'+d.map(function(i){return '<div><span>'+DIA[i]+'</span><span>'+h12(T.hor[i][0])+' a '+h12(T.hor[i][1])+'</span></div>'}).join('')+'</details>':'')}
 function pinta(){
  var cs=[];T.prods.forEach(function(p){if(cs.indexOf(p.c)<0)cs.push(p.c)});
- cs.sort(function(a,b){return (/marquesita/i.test(b)?1:0)-(/marquesita/i.test(a)?1:0)});
+ var ar=function(c){return T.prods.find(function(p){return p.c==c&&p.a})},de=function(c){return T.prods.filter(function(p){return p.c==c}).sort(function(a,b){return (b.m||0)-(a.m||0)})},va=function(c){return ar(c)?2:/marquesita/i.test(c)?1:0};
+ cs.sort(function(a,b){return va(b)-va(a)});
  $('#m').innerHTML=cabeza()+(P&&P.num&&P.est<3?'<button class="b" onclick="verPed()">Ver mi pedido P-'+P.num+'</button>':'')+
- '<nav class="cats" aria-label="Categorías">'+cs.map(function(c,i){return '<a href="#c'+i+'">'+E(c)+'</a>'}).join('')+'</nav>'+
- cs.map(function(c,i){return '<h2 id="c'+i+'">'+E(c)+'</h2>'+T.prods.filter(function(p){return p.c==c}).map(function(p){return '<button class="p" '+(p.s?'disabled':'')+' onclick="elige('+p.i+')"><span><b>'+E(p.n)+'</b><small>'+(p.s?'Agotado':p.t?E(p.t):p.x=='m'&&T.ex.m.length?'Agrega tus ingredientes':'')+'</small></span><em>'+M(p.p)+(p.g?' – '+M(p.g):'')+'</em></button>'}).join('')}).join('')+
+ '<nav class="cats" aria-label="Categorías">'+cs.map(function(c,i){return '<a href="#c'+i+'">'+E(ar(c)?ar(c).a:c)+'</a>'}).join('')+'</nav>'+
+ cs.map(function(c,i){return '<h2 id="c'+i+'">'+E(ar(c)?ar(c).a:c)+'</h2>'+de(c).map(function(p){return '<button class="p" '+(p.s?'disabled':'')+' onclick="elige('+p.i+')"><span><b>'+E(p.a?'Elige tus ingredientes':p.n)+'</b><small>'+(p.s?'Agotado':p.t?E(p.t):p.a?'Marquesita recién hecha, a tu gusto':p.m?'Al mismo precio que una de un solo sabor':p.x=='m'&&T.ex.m.length?'Agrega tus ingredientes':'')+'</small></span><em>'+M(p.p)+(p.g?' – '+M(p.g):'')+'</em></button>'}).join('')}).join('')+
  (T.ex.m.length?'<h2>Ingredientes para tu marquesita</h2><div class="av">'+T.ex.m.map(function(x){return E(x.n)+' <small style="color:var(--mut)">+'+M(x.p)+'</small>'}).join(' · ')+'</div>':'');
  barra()}
 function barra(){var n=C.reduce(function(a,x){return a+x.q},0),b=$('#barra');b.hidden=!n||!T;if(n&&T)b.innerHTML='<span>Ver mi pedido ('+n+')</span><span>'+M(total())+'</span>'}
@@ -40,22 +41,27 @@ function pr(i){return T.prods.find(function(p){return p.i==i})}
 function unidad(x){var p=pr(x.i),u=p.p;if(p.g&&x.t=='Grande')u=p.g;if(x.j!=null)u+=T.jel[x.j][1];(x.e||[]).forEach(function(i){u+=T.ex[p.x].find(function(y){return y.i==i}).p});return u}
 function total(){return Math.round(C.reduce(function(a,x){return a+unidad(x)*x.q},0)*100)/100}
 function texto(x){var p=pr(x.i),l=[];if(x.t)l.push(x.t);if(x.a)l.push('Azúcar nivel '+x.a);if(p.k)l.push(x.k?'Con picante':'Sin picante');if(x.j!=null)l.push(T.jel[x.j][0]);(x.e||[]).forEach(function(i){l.push(T.ex[p.x].find(function(y){return y.i==i}).n)});return l.join(' · ')}
-function vale(x){var p=pr(x&&x.i);if(!p||p.s)return false;if(!!p.g!=!!x.t||!!p.d!=!!x.a||!!p.k!=(x.k===0||x.k===1))return false;if(x.j!=null&&(!p.d||!T.jel[x.j]))return false;return (x.e||[]).every(function(i){return (T.ex[p.x]||[]).some(function(y){return y.i==i})})}
+function vale(x){var p=pr(x&&x.i);if(!p||p.s)return false;if(!!p.g!=!!x.t||!!p.d!=!!x.a||!!p.k!=(x.k===0||x.k===1))return false;if(x.j!=null&&(!p.d||!T.jel[x.j]))return false;return (x.e||[]).every(function(i){return (T.ex[p.x]||[]).some(function(y){return y.i==i})})&&(!p.m||sabs(x).length==2)}
+function esSab(i){return (T.sab||[]).indexOf(i)>=0}
+function sabs(x){return x.e.filter(esSab)}
 function elige(i){var p=pr(i);o={i:i,q:1,e:[]};if(p.g)o.t='Chico';if(p.d){o.a=2;o.j=null}if(p.k)o.k=0;ficha()}
 function ops(t,l,s){return '<div class="g">'+t+'</div><div class="op">'+l.map(function(x){return '<button class="'+(s(x[0])?'on':'')+'" aria-pressed="'+!!s(x[0])+'" onclick="'+x[2]+';ficha(1)">'+E(x[1])+'</button>'}).join('')+'</div>'}
 function ficha(q){
- var p=pr(o.i),y=$('#hb').scrollTop,ex=T.ex[p.x]||[];
- var h='<h3>'+E(p.n)+'</h3>'+(p.t?'<p style="color:var(--mut);margin:6px 0 0">'+E(p.t)+'</p>':'')+
+ var p=pr(o.i),y=$('#hb').scrollTop,ex=(T.ex[p.x]||[]).filter(function(x){return !p.m||!esSab(x.i)}),falta=p.m?2-sabs(o).length:0;
+ var h='<h3>'+E(p.a||p.n)+'</h3>'+(p.t?'<p style="color:var(--mut);margin:6px 0 0">'+E(p.t)+'</p>':'')+
+ (p.m?ops('Elige dos sabores <small>llevas '+(2-falta)+' de 2</small>',T.ex.z.filter(function(x){return esSab(x.i)}).map(function(x){return[x.i,x.n,'sabor('+x.i+')']}),function(v){return o.e.indexOf(v)>=0}):'')+
  (p.g?ops('Tamaño',[['Chico','Chico '+M(p.p),"o.t='Chico'"],['Grande','Grande '+M(p.g),"o.t='Grande'"]],function(v){return o.t==v}):'')+
  (p.d?ops('Nivel de azúcar <small>1 es menos dulce</small>',[1,2,3].map(function(n){return[n,'Nivel '+n,'o.a='+n]}),function(v){return o.a==v})+ops('Jelly',[[null,'Sin jelly','o.j=null']].concat(T.jel.map(function(j,k){return[k,j[0]+' +'+M(j[1]),'o.j='+k]})),function(v){return o.j===v}):'')+
  (p.k?ops('Picante',[[0,'Sin picante','o.k=0'],[1,'Con picante','o.k=1']],function(v){return o.k==v}):'')+
  (ex.length?ops((p.x=='m'?'Ingredientes':'Extras')+' <small>hasta 8</small>',ex.map(function(x){return[x.i,x.n+' +'+M(x.p),'extra('+x.i+')']}),function(v){return o.e.indexOf(v)>=0}):'')+
  '<div class="l" style="border:0;margin-top:12px"><span>Cantidad</span><div class="q"><button aria-label="Uno menos" onclick="o.q=Math.max(1,o.q-1);ficha(1)">−</button><b>'+o.q+'</b><button aria-label="Uno más" onclick="o.q=Math.min(10,o.q+1);ficha(1)">+</button></div></div>'+
- '<button class="b pri" onclick="agrega()" '+(T.abierta?'':'disabled')+'>'+(T.abierta?'Agregar · '+M(unidad(o)*o.q):'Cerrado por ahora')+'</button><button class="b txt" onclick="cierra()">Volver al menú</button>';
+ '<button class="b pri" onclick="agrega()" '+(T.abierta&&!falta?'':'disabled')+'>'+(T.abierta&&falta?'Elige '+(falta==2?'dos sabores':'otro sabor'):T.abierta?'Agregar · '+M(unidad(o)*o.q):'Cerrado por ahora')+'</button><button class="b txt" onclick="cierra()">Volver al menú</button>';
  if(q){$('#hb').innerHTML=h;$('#hb').scrollTop=y}else abre(h)}
 function extra(i){var k=o.e.indexOf(i);if(k>=0)o.e.splice(k,1);else if(o.e.length<8)o.e.push(i);else aviso('Puedes elegir hasta 8')}
+// Al tocar un tercer sabor, reemplaza al último.
+function sabor(i){var k=o.e.indexOf(i),s=sabs(o);if(k>=0)return o.e.splice(k,1);if(s.length==2)o.e.splice(o.e.indexOf(s[1]),1);o.e.push(i)}
 function agrega(){
- o.e.sort(function(a,b){return a-b});var f=function(x){return JSON.stringify([x.i,x.t,x.a,x.k,x.j,x.e])},y=C.find(function(x){return f(x)==f(o)});
+ o.e.sort(function(a,b){return (esSab(b)-esSab(a))||a-b});var f=function(x){return JSON.stringify([x.i,x.t,x.a,x.k,x.j,x.e])},y=C.find(function(x){return f(x)==f(o)});
  if(C.length>=20&&!y)return aviso('Tu pedido ya es muy grande. Llámanos para ayudarte');
  if(y)y.q=Math.min(10,y.q+o.q);else C.push(o);pon('carrito',C);cierra();barra();aviso('Agregado a tu pedido')}
 

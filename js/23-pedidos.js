@@ -11,11 +11,21 @@ function urlPedir(){var m=/\/s\/([\w-]+)\/exec/.exec(TD.url);return m?(location.
 var tUlt='',tYa=false,tErr='';
 function esExtra(p){return p.name.indexOf('1. ')==0||p.cat=='INGREDIENTES'}
 function pagosWeb(){var c=cfg('web'),l=[];if(c.ef!==0)l.push('Efectivo');if(c.tj!==0)l.push('Tarjeta');if(c.tr!==0&&cfg('banco').c)l.push('Transferencia');return l}
+// Categorías que no salen en la página. De inicio, las embotelladas.
+function ocultas(){return cfg('web').ocul||{EMBOTELLADAS:1}}
+function verCat(c,si){var o=Object.assign({},ocultas());if(si)delete o[c];else o[c]=1;ponCfg('web','ocul',o)}
+// En la página todas las bebidas van en una sola categoría.
+function catWeb(c){return /^BEBIDAS/.test(c)?'Bebidas':bonito(c)}
 function tiendaDe(){
- var c=cfg('web'),b=cfg('banco'),n=cfg('neg'),nom=function(s){s=s.replace(/^1\. /,'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)},hay=function(p){return !p.nw&&!(p.track&&p.stock<=0)},ex=function(f){return S.products.filter(function(p){return hay(p)&&f(p)}).map(function(p){return{i:p.id,n:nom(p.name),p:p.price}})};
+ var c=cfg('web'),b=cfg('banco'),n=cfg('neg'),oc=ocultas(),nom=bonito,hay=function(p){return !p.nw&&!(p.track&&p.stock<=0)},ex=function(f){return S.products.filter(function(p){return hay(p)&&f(p)}).map(function(p){return{i:p.id,n:nom(p.name),p:p.price}})};
+ var bx=ex(function(p){return p.name.indexOf('1. ')==0&&!/JELLY/.test(p.name)&&/BEBIDA/.test(p.cat)}),sab=sabores().filter(function(p){return !p.nw}).map(function(p){return{i:p.id,n:nom(p.name),p:0}});
+ var frio={};S.products.forEach(function(p){if(p.cat=='BEBIDAS PREPARADAS')frio[p.name]=1});
  return{on:c.on&&c.wa&&pagosWeb().length?1:0,abierta:S.shift&&!c.pausa?1:0,neg:{n:n.n||'Marquesitas TALA',dir:n.dir||'',maps:(S.cfg||{}).maps||''},wa:c.wa||'',msg:c.msg||'',hor:c.hor||{},pagos:pagosWeb(),jel:JEL,
-  prods:S.products.filter(function(p){return !esExtra(p)&&!p.nw}).map(function(p){var o={i:p.id,n:nom(p.name),c:nom(p.cat),p:p.price};if(p.pg>0)o.g=p.pg;if(p.dul)o.d=1;if(p.pic)o.k=1;if(p.des)o.t=p.des;if(p.track&&p.stock<=0)o.s=1;if(/MARQUESITA/.test(p.cat.toUpperCase()))o.x='m';else if(p.dul)o.x='b';return o}),
-  ex:{m:ex(function(p){return p.cat=='INGREDIENTES'&&p.name.indexOf('1. ')!=0}),b:ex(function(p){return p.name.indexOf('1. ')==0&&!/JELLY/.test(p.name)&&/BEBIDA/.test(p.cat)})},
+  prods:S.products.filter(function(p){return !esExtra(p)&&!p.nw&&!oc[p.cat]&&(!p.mez||sab.length>1)}).map(function(p){var o={i:p.id,n:nom(p.name),c:catWeb(p.cat),p:p.price};if(p.cat=='BEBIDAS CALIENTES'&&frio[p.name])o.n+=' caliente';
+   if(p.name.toUpperCase()=='MARQUESITA')o.a='Arma tu propia marquesita';if(p.mez)o.m=1;if(p.pg>0)o.g=p.pg;if(p.dul)o.d=1;if(p.pic)o.k=1;if(p.des)o.t=p.des;if(p.track&&p.stock<=0)o.s=1;if(/MARQUESITA/.test(p.cat.toUpperCase()))o.x='m';else if(p.mez)o.x='z';else if(p.dul)o.x='b';return o}),
+  // La mezcla usa los sabores como extras sin costo, seguidos de los extras normales.
+  sab:sab.map(function(x){return x.i}),
+  ex:{m:ex(function(p){return p.cat=='INGREDIENTES'&&p.name.indexOf('1. ')!=0}),b:bx,z:sab.concat(bx)},
   banco:b.c?{b:b.b||'',t:b.t||'',c:b.c}:null}}
 function pubTienda(){
  if(TD.rol!='caja'||tYa||!S._z||(!cfg('web').on&&!TD.tienda))return;
@@ -83,6 +93,7 @@ function ajWeb(){
  '<label class="pal"><input type="checkbox" '+(c.on?'checked':'')+' onchange="onWeb(this)">Recibir pedidos por internet</label>'+
  '<label>WhatsApp que recibe las confirmaciones (10 dígitos)<input style="margin-top:5px" type="tel" inputmode="numeric" value="'+E(c.wa||'')+'" onchange="ponWa(this)"></label>'+
  '<label>Horario que ven los clientes</label>'+[1,2,3,4,5,6,0].map(function(d){var x=h[d];return '<div class="hor"><label class="pal"><input type="checkbox" '+(x?'checked':'')+' onchange="ponHor('+d+',this.checked?[\'17:00\',\'22:00\']:null);render()">'+DIA[d]+'</label>'+(x?'<input type="time" aria-label="Abre" value="'+x[0]+'" onchange="ponHor('+d+',[this.value,cfg(\'web\').hor['+d+'][1]])"><input type="time" aria-label="Cierra" value="'+x[1]+'" onchange="ponHor('+d+',[cfg(\'web\').hor['+d+'][0],this.value])">':'<span class="mut">Cerrado</span>')+'</div>'}).join('')+
+ '<label>Categorías que se ven en la página</label>'+Array.from(new Set(S.products.filter(function(p){return !esExtra(p)}).map(function(p){return p.cat}))).sort().map(function(k){return '<label class="pal"><input type="checkbox" '+(ocultas()[k]?'':'checked')+' onchange="verCat(\''+J(k)+'\',this.checked)">'+E(bonito(k))+'</label>'}).join('')+
  '<label>Formas de pago</label>'+pal('web','ef','Efectivo al recoger',1)+pal('web','tj','Tarjeta al recoger',1)+pal('web','tr','Transferencia'+(cfg('banco').c?'':' (falta tu CLABE, más abajo)'),1)+campo('web','msg','Aviso para los clientes',{ej:'Ej. Tu pedido tarda unos 15 minutos'})+
  (u?'<button class="btn big" onclick="mPag()">Enlace y código de la página</button>':'')+'</section>')}
 function onWeb(i){if(i.checked&&!cfg('web').wa){i.checked=false;return toast('Escribe primero el WhatsApp')}ponCfg('web','on',i.checked?1:0);render()}

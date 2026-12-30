@@ -75,3 +75,9 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Con transferencia, la CLABE aparece solo después de aceptar.
 - [ ] **Entregar y cobrar** abre el cobro con la forma de pago elegida.
 - [ ] **Imprimir prueba** en la térmica: acentos, logo y código QR completos.
+
+## Bebidas
+
+- [ ] Cada bebida sale una sola vez y pregunta chico o grande.
+- [ ] **Mezcla de dos sabores** pide dos sabores distintos y cuesta lo mismo que una bebida normal.
+- [ ] La página no muestra embotelladas; en **Ajustes → Categorías que se ven en la página** se pueden volver a mostrar.

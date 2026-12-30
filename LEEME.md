@@ -34,7 +34,7 @@ Para abrirlo: doble clic en `index.html`. No separes ese archivo de las carpetas
 | `js/09-historial.js` | Ventas anteriores, reembolsos e impresión del ticket |
 | `js/10-reportes.js` | Reportes y exportación a Excel |
 | `js/11-caja.js` | Turnos y movimientos de efectivo |
-| `js/12-migraciones.js` | Junta las bebidas chicas y grandes en un solo sabor |
+| `js/12-migraciones.js` | Una ficha por bebida (chico y grande) y sabores de la mezcla |
 | `js/13-clientes.js` | Clientes, tarjeta de lealtad y WhatsApp |
 | `js/14-respaldo.js` | Copias automáticas, archivo de respaldo y restauración |
 | `js/15-categorias.js` | Categorías |
