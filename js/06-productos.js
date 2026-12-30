@@ -1,6 +1,6 @@
 /* ---------- Productos ---------- */
 function vProd(){
- return '<div class="cab"><h2>Productos</h2><button class="btn txt" onclick="mCat()">Nueva categoría</button><button class="btn txt" onclick="mLV()">Cargar de Loyverse</button><button class="btn pri" onclick="mProd(0)">Agregar producto</button></div>'+chips()+'<div class="card tw"><table><tr><th>Nombre</th><th>Categoría</th><th class="r">Precio</th><th class="r">Existencias</th><th></th></tr>'+
+ return '<div class="cab"><h2>Productos</h2><button class="btn txt" onclick="mCat()">Nueva categoría</button><button class="btn pri" onclick="mProd(0)">Agregar producto</button></div>'+chips()+'<div class="card tw"><table><tr><th>Nombre</th><th>Categoría</th><th class="r">Precio</th><th class="r">Existencias</th><th></th></tr>'+
  lst().map(function(p){return '<tr><td><span class="min b">'+E(p.name)+'</span></td><td class="mut"><span class="min b">'+E(p.cat)+'</span></td><td class="r">'+M(p.price)+'</td><td class="r">'+(p.track?p.stock:'—')+'</td><td class="r"><button class="btn" onclick="mProd('+p.id+')">Editar</button></td></tr>'}).join('')+'</table></div>';
 }
 var stAb=0; // existencias al abrir la ficha

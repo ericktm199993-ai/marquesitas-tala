@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Marquesitas TALA · Punto de venta</title>
-<meta name="claude:search" content="Punto de venta para tablet, parecido a Loyverse. Permite cobrar ventas, administrar productos e inventario, ver historial con reembolsos, reportes de ventas y abrir o cerrar turnos de caja. Los datos se guardan en el navegador del dispositivo.">
+<meta name="claude:search" content="Punto de venta de Marquesitas TALA. Permite cobrar ventas, administrar productos e inventario, ver historial con reembolsos, reportes de ventas y abrir o cerrar turnos de caja. Los datos se guardan en el navegador del dispositivo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono-192.png">
@@ -16,6 +16,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&amp;display=swap">
 </head>
 <body>
+<div id="intro" onclick="this.remove()" aria-hidden="true">
+<svg viewBox="0 0 200 200"><defs><clipPath id="inC"><path d="M72 78h56l12 100a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8z"/></clipPath></defs>
+<g class="in-cono"><path d="M72 78h56l12 100a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8z" fill="#F0A64A"/><path clip-path="url(#inC)" d="M20 110l80 80M36 80l100 100M66 70l90 90M96 64l70 70M180 110l-80 80M164 80L64 180M134 70l-90 90M104 64l-70 70" stroke="#FBE3B5" stroke-width="3.500" fill="none"/></g>
+<g class="in-rollo"><rect x="22" y="42" width="156" height="44" rx="22" fill="#F0A64A"/></g>
+<g class="in-choco"><path d="M124 42h32a22 22 0 0 1 9 42v30a6 6 0 0 1-12 0V86h-25c-9-6 2-13-4-22 5-7-5-14 0-22z" fill="#43211F"/><path d="M137 56l9-4M150 62l10-4M138 72l9-4" stroke="#FBE3B5" stroke-width="3.500" stroke-linecap="round"/></g>
+<g class="in-gira"><circle cx="44" cy="64" r="22" fill="#E58E2E"/><path pathLength="100" d="M44 64c2-4 8-2 8 3s-7 9-13 6-8-13-2-18 17-3 20 5" fill="none" stroke="#8A4A14" stroke-width="4" stroke-linecap="round"/></g></svg>
+<p>Marquesitas TALA</p></div>
+<script>(function(){var i=document.getElementById('intro'),v;try{v=sessionStorage.tala_intro;sessionStorage.tala_intro=1}catch(e){}if(v||matchMedia('(prefers-reduced-motion:reduce)').matches)i.remove();else setTimeout(function(){i.remove()},2000)})()</script>
 <nav id="nav"></nav>
 <main id="main"></main>
 <div id="modal"><div id="mb"></div></div>
@@ -27,7 +35,7 @@
 <script src="js/04-navegacion.js"></script>
 <script src="js/05-venta.js"></script>
 <script src="js/06-productos.js"></script>
-<script src="js/07-catalogo-loyverse.js"></script>
+<script src="js/07-ajustes.js"></script>
 <script src="js/08-inventario.js"></script>
 <script src="js/09-historial.js"></script>
 <script src="js/10-reportes.js"></script>
@@ -40,6 +48,9 @@
 <script src="js/17-sincronizacion.js"></script>
 <script src="js/18-cocina.js"></script>
 <script src="js/19-app.js"></script>
-<script src="js/20-inicio.js"></script>
+<script src="js/20-qr.js"></script>
+<script src="js/21-ganancias.js"></script>
+<script src="js/22-dividir.js"></script>
+<script src="js/23-inicio.js"></script>
 </body>
 </html>

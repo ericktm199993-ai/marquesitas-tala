@@ -8,11 +8,11 @@
 var prev={},sT=null,sYa=false,sErr='',sFalla=0,rePend=false,TOPE=3200000,SEP=1e6;
 function esCaja(){return !TD.rol||TD.rol=='caja'}
 function dePedidos(){return TD.rol=='cocina'}
-var LISTAS={p:['products',function(p){return p.id}],v:['sales',function(s){return s.id+'-'+s.ts}],c:['cli',function(c){return c.id}],h:['shifts',function(h){return h.ts}],o:['open',function(o){return o.id}],k:['coc',function(k){return k.id}]};
+var LISTAS={p:['products',function(p){return p.id}],v:['sales',function(s){return s.id+'-'+s.ts}],c:['cli',function(c){return c.id}],h:['shifts',function(h){return h.ts}],o:['open',function(o){return o.id}],k:['coc',function(k){return k.id}],g:['gastos',function(g){return g.id}]};
 function plano(){
  var m={};
  Object.keys(LISTAS).forEach(function(t){(S[LISTAS[t][0]]||[]).forEach(function(o){m[t+':'+LISTAS[t][1](o)]=o})});
- m['x:shift']={d:S.shift||null};m['x:cats']={d:S.cats||[]};m['x:borr']={d:S.borr||[]};
+ m['x:shift']={d:S.shift||null};m['x:cats']={d:S.cats||[]};m['x:borr']={d:S.borr||[]};m['x:cfg']={d:S.cfg||{}};m['x:logo']={d:S.logo||''};
  return m}
 // "sy" es de cada equipo: dice si ya mandó ese cliente a las tarjetas digitales.
 function foto(o){return JSON.stringify(o,function(k,v){return k=='sy'?undefined:v})}
@@ -45,7 +45,7 @@ function pendientes(){var p={};S._z.out.forEach(function(l){l.ops.forEach(functi
 
 function aplicar(op,m,pend,av){
  var k=op.k,t=k[0],id=k.slice(2);
- if(dePedidos()&&t!='k')return;
+ if(dePedidos()&&t!='k'&&k!='x:cfg')return; // cocina necesita el PIN
  if(t=='x'){if(!pend[k+'|d']&&op.s){S[id]=op.s.d;m[k]={d:op.s.d}}return}
  if(!LISTAS[t])return;
  var n=LISTAS[t][0],o=m[k];
@@ -73,7 +73,7 @@ function recibir(r){
 // La caja lleva la numeración de los tickets; los demás equipos usan números muy altos para no repetir.
 function ajustaN(){
  if(TD.rol!='caja')return;
- var x=S.n<SEP?S.n:100;['products','sales','cli','open'].forEach(function(l){(S[l]||[]).forEach(function(o){if(o.id<SEP&&o.id>x)x=o.id})});S.n=x}
+ var x=S.n<SEP?S.n:100;['products','sales','cli','open','gastos'].forEach(function(l){(S[l]||[]).forEach(function(o){if(o.id<SEP&&o.id>x)x=o.id})});S.n=x}
 // El navegador tiene un espacio limitado: si se llena, este equipo olvida las ventas más antiguas, que siguen en Google.
 function recortar(){
  if(S._z.out.length)return;var n=JSON.stringify(S).length;if(n<TOPE)return;
@@ -92,8 +92,20 @@ function pedir(d,url,clave){
 function mensaje(e){return e.mio?e.message:'Sin conexión. Los cambios se mandan al volver el internet.'}
 
 function pronto(ms){clearTimeout(sT);sT=setTimeout(datosSinc,ms)}
+// Un equipo que venía de una versión sin gastos ni ajustes los recupera del registro, una sola vez.
+function ponerAlDia(){
+ var z=S._z,ops=[];sYa=true;
+ var lee=function(r){return pedir({dev:z.dev,rev:r,lotes:[]}).then(function(x){
+  x.filas.forEach(function(f){if(f[0]<=z.rev&&f[1]!=z.dev)f[3].forEach(function(op){if(/^(g:|x:cfg|x:logo)/.test(op.k))ops.push(op)})});
+  var u=x.filas.length?x.filas[x.filas.length-1][0]:z.rev;return u<z.rev&&x.filas.length?lee(u):0})};
+ return lee(0).then(function(){
+  sYa=false;if(!S._z||S._z.dev!=z.dev)return false;
+  var m=plano(),p=pendientes();ops.forEach(function(op){aplicar(op,m,p,{});if(m[op.k])prev[op.k]=foto(m[op.k]);else delete prev[op.k]});
+  S._z.esq=2;crudo();if(ops.length)repinta();return datosSinc()
+ }).catch(function(e){sYa=false;sErr=mensaje(e);sFalla++;pintaEst();pronto(Math.min(60000,5000*sFalla));return false})}
 function datosSinc(){
  if(!S._z||sYa)return Promise.resolve(false);
+ if(!S._z.esq){clearTimeout(sT);return ponerAlDia()}
  clearTimeout(sT);
  var z=S._z,l=z.out.slice(0,6);
  if(l.length){z.env=Math.max(z.env,l[l.length-1].b);if(!crudo()){pronto(15000);return Promise.resolve(false)}}
@@ -118,7 +130,7 @@ window.addEventListener('storage',function(e){
  prev=S._z?fotos():{};cart=cart.filter(function(c){return prod(c.id)});if(cc&&!CL(cc))cc=null;repinta()});
 
 /* Estado a la vista, en el menú */
-function est(){return sErr?['mal','Sin conexión']:S._z&&S._z.out.length?['va','Enviando']:['bien','Al día']}
+function est(){return !S._z?['no','Sin conectar']:sErr?['mal','Sin conexión']:S._z&&S._z.out.length?['va','Enviando']:['bien','Al día']}
 function pintaEst(){var e=$('#est');if(e){var x=est();e.className='est '+x[0];e.lastChild.textContent=x[1]}}
 
 /* Conectar un equipo */
@@ -133,10 +145,10 @@ function pTD(u,c){
  '<label>Código de conexión o dirección del sistema</label><input id="tdu" autocomplete="off" value="'+E(u)+'" oninput="var d=deCodigo(this.value);if(d){this.value=d.url;$(\'#tdc\').value=d.clave}"><label>Clave de conexión</label><input id="tdc" type="password" autocomplete="off" value="'+E(c)+'">'+
  '<label>Este equipo es</label><div class="roles">'+ROLES.map(function(r){return '<button class="btn '+(rolE==r[0]?'pri':'')+'" aria-pressed="'+(rolE==r[0])+'" onclick="rolE=\''+r[0]+'\';pTD($(\'#tdu\').value,$(\'#tdc\').value)">'+r[1]+'</button>'}).join('')+'</div><small class="mut">'+ROLES.find(function(r){return r[0]==rolE})[2]+'</small>'+
  '<button class="btn pri big" onclick="doTD()">'+(z?'Guardar y sincronizar':'Conectar')+'</button>'+
- (z&&!dePedidos()?'<button class="btn big" onclick="mOtro()">Conectar otro equipo</button><button class="btn txt big" onclick="copiaReg()">Copiar enlace de registro para clientes</button>':'')+
+ (z&&!dePedidos()?'<button class="btn big" onclick="mOtro()">Conectar otro equipo</button>':'')+
  (z?'<button class="btn txt bad big" onclick="mQuita()">Desconectar</button>':'')+'<button class="btn txt big" onclick="closeM()">Cerrar</button>')}
 function mOtro(){
- modal('<h3>Conectar otro equipo</h3><p>En el otro equipo abre la app, toca <b>Conexión</b> y pega este código.</p><textarea id="cod" readonly style="'+TAS+';min-height:96px">'+E(codigo())+'</textarea><p class="mut">Con este código se pueden ver y cambiar tus datos. Mándatelo solo a ti y bórralo después.</p><button class="btn pri big" onclick="copiaCod()">Copiar código</button><button class="btn txt big" onclick="mTD()">Volver</button>')}
+ modal('<h3>Conectar otro equipo</h3><p>En el otro equipo abre la app, toca <b>Conexión</b> en el menú y pega este código.</p><textarea id="cod" readonly style="'+TAS+';min-height:96px">'+E(codigo())+'</textarea><p class="mut">Con este código se pueden ver y cambiar tus datos. Mándatelo solo a ti y bórralo después.</p><button class="btn pri big" onclick="copiaCod()">Copiar código</button><button class="btn txt big" onclick="mTD()">Volver</button>')}
 function copiaCod(){var t=$('#cod');t.select();navigator.clipboard.writeText(t.value).then(function(){toast('Código copiado')},function(){toast(document.execCommand('copy')?'Código copiado':'Selecciona el texto y cópialo')})}
 
 var cx=null; // conexión que espera confirmación
@@ -165,7 +177,7 @@ function unir(){
   if(!c.mismo){
    if(!c.sube)S={n:100,shift:null,shifts:[],sales:[],products:[],cli:[]};
    else S=JSON.parse(JSON.stringify(S));
-   S._z={dev:uidNuevo(),rev:0,b:0,env:0,out:[]};prev={};
+   S._z={dev:uidNuevo(),rev:0,b:0,env:0,out:[],esq:2};prev={};
    if(!c.sube)prev=fotos();
    S.cli.forEach(function(x){delete x.sy});limpiar()}
   if(c.rol!='caja'&&S.n<SEP)S.n=SEP*(1+Math.floor(Math.random()*9e6));

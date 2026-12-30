@@ -3,7 +3,6 @@
 Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos reales, copia antes un respaldo.
 
 ## Productos e inventario
-- [ ] **Productos → Cargar de Loyverse**: quedan 74 productos (los sabores chico y grande ya van juntos).
 - [ ] Crear una categoría y agregarle un producto.
 - [ ] Crear una categoría con apóstrofo, como HERSHEY'S: su botón filtra bien en Productos y Venta.
 - [ ] Editar el precio de un producto y ver el cambio en Venta.
@@ -42,7 +41,7 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Cerrar y volver a abrir la app: todo sigue ahí.
 - [ ] Copiar respaldo, cambiar algo y restaurar: todo vuelve a como estaba.
 - [ ] Cerrar turno: aparece un archivo `respaldo-tala-...json` en Descargas.
-- [ ] **Caja → Restaurar respaldo**: elegir ese archivo muestra cuántos productos, ventas y clientes trae, y los recupera.
+- [ ] **Ajustes → Restaurar respaldo**: elegir ese archivo muestra cuántos productos, ventas y clientes trae, y los recupera.
 - [ ] **Caja → Copias automáticas**: aparece la copia de hoy.
 
 ## Diseño
@@ -55,3 +54,14 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] Cambiar un precio en la computadora: cambia en la caja.
 - [ ] Cobrar sin internet y reconectar: la venta aparece en la computadora una sola vez.
 - [ ] Abrir la app sin internet desde su ícono.
+
+## Cuenta dividida, gastos y ajustes
+
+- [ ] Cobrar → **Dividir cuenta**: partes iguales, por producto y por monto suman siempre el total.
+- [ ] Una parte en efectivo y otra con tarjeta: el turno solo suma el efectivo.
+- [ ] Con una parte ya cobrada, tocar fuera de la ventana no la cierra; cancelar dice cuánto devolver.
+- [ ] **Reportes → Gastos y ganancia**: ventas menos gastos da la ganancia del mes.
+- [ ] En la tablet de Caja no aparece Reportes y el historial solo muestra los días permitidos.
+- [ ] Con PIN guardado, la tablet lo pide en Ajustes y en Conexión.
+- [ ] **Escanear tarjeta** encuentra al cliente (tablet Android).
+- [ ] **Ajustes → Imprimir prueba** sale completo en la impresora térmica.

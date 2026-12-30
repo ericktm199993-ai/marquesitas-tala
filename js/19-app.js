@@ -4,7 +4,7 @@ function hayNueva(w){
  swN=w;if(dePedidos()&&!ocupado())return actualizar();
  var d=$('#nuevaV')||document.createElement('div');d.id='nuevaV';d.className='card nuevaV';d.innerHTML='<span>Hay una versión nueva</span><button class="btn pri" onclick="actualizar()">Actualizar</button>';document.body.appendChild(d)}
 function actualizar(){
- if(cart.length)return toast('Primero cobra o guarda el ticket actual');
+ if(cart.length||pagado().length)return toast('Primero cobra o guarda el ticket actual');
  if(!swN)return;navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()},{once:true});swN.postMessage('usar')}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(g){

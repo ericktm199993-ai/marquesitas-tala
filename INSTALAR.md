@@ -21,15 +21,15 @@ El programa queda visible para cualquiera. Tus ventas, clientes y claves no se s
 
 **Primero la computadora, que tiene tus datos:**
 
-1. Descarga un respaldo en **Caja → Descargar respaldo**.
-2. **Clientes → Conexión**, elige **Consulta** y toca **Guardar y sincronizar**. Revisa que el resumen sea el de tus datos y continúa.
+1. Descarga un respaldo en **Ajustes → Descargar respaldo**.
+2. Toca **Conexión** en el menú, elige **Consulta** y toca **Conectar**. Revisa que el resumen sea el de tus datos y continúa.
 3. Espera a que el menú diga **Al día**.
 4. **Conexión → Conectar otro equipo → Copiar código**. Mándatelo solo a ti.
 
 **Después cada tablet:**
 
 1. Abre la dirección de la app. En Android, con Chrome: menú **⋮ → Instalar app**. En iPad, con Safari: **Compartir → Agregar a inicio**.
-2. Abre la app desde su ícono, entra en **Clientes → Conexión** y pega el código.
+2. Abre la app desde su ícono, toca **Conexión** en el menú y pega el código.
 3. Elige **Caja** en la de pedidos y cobro, y **Cocina** en la otra. Toca **Conectar**.
 4. En cocina, toca **Activar sonido** cada vez que abras la app.
 

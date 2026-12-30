@@ -15,7 +15,7 @@ Hazlo desde una computadora, con la cuenta de Google del negocio. Conviene que s
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier usuario**
 7. Copia la dirección que termina en `/exec`.
-8. En la caja: **Clientes → Conexión**. Pega la dirección y la clave, elige **Caja** y toca **Conectar**.
+8. En la caja, toca **Conexión** en el menú. Pega la dirección y la clave, elige **Caja** y toca **Conectar**.
 
 **Prueba:** abre la dirección `/exec` en tu celular, regístrate y revisa que apareces en Clientes. Tarda hasta 2 minutos, o toca "Guardar y sincronizar".
 
@@ -40,7 +40,7 @@ El archivo JSON es como una contraseña. No lo mandes por chat ni correo, no me 
 
 - Cobra con el cliente asignado, como siempre. La tarjeta se actualiza sola en unos segundos.
 - Para dar la tarjeta a quien ya tienes registrado: **Clientes → Ver → Enviar tarjeta por WhatsApp**. El mensaje lleva su enlace.
-- Para que se registren solos: **Conexión → Copiar enlace de registro**. En el navegador puedes convertirlo en código QR e imprimirlo para el mostrador.
+- Para que se registren solos: **Clientes → Código de registro**. Muestra el código para que lo escaneen y permite copiar el enlace.
 - Sin internet se sigue cobrando. Los cambios se mandan cuando vuelve.
 - Para usar varios equipos, sigue `INSTALAR.md`.
 - La hoja "Marquesitas TALA · Clientes con tarjeta" es privada. No la edites a mano: la caja manda.

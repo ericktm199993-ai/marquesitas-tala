@@ -18,7 +18,7 @@ function enviado(l){var m=lleva(l),r={};Object.keys(m).forEach(function(k){var p
 
 function vCoc(){
  var l=(S.coc||[]).filter(function(o){return o.est!=2&&!o.vis}).sort(function(a,b){return a.ts-b.ts}),now=Date.now();
- return '<div class="cab"><h2>Cocina'+(l.length?' <span class="mut">'+l.length+'</span>':'')+'</h2><button class="btn txt" onclick="mListos()">Terminados</button><button class="btn txt" onclick="sonar()">'+(son?'Sonido activado':'Activar sonido')+'</button>'+(dePedidos()?'<button class="btn txt" onclick="mTD()">Conexión</button>':'')+'</div>'+
+ return '<div class="cab"><h2>Cocina'+(l.length?' <span class="mut">'+l.length+'</span>':'')+'</h2><button class="btn txt" onclick="mListos()">Terminados</button><button class="btn txt" onclick="sonar()">'+(son?'Sonido activado':'Activar sonido')+'</button>'+(dePedidos()?'<button class="btn txt" onclick="conPin(mTD)">Conexión</button>':'')+'</div>'+
  (sErr?'<div class="card low" style="margin-bottom:14px">Sin conexión. Los pedidos nuevos no están llegando a esta pantalla.</div>':'')+
  (l.length?'<div class="coc">'+l.map(function(o){var mi=Math.max(0,Math.floor((now-o.ts)/6e4)),c=o.est==9;
   return '<div class="card ped '+(c?'can':'')+'"><div class="ren"><b class="pn">'+E(o.n)+'</b><span class="'+(mi>=10?'low':'mut')+'">'+(mi?mi+' min':'Ahora')+'</span></div>'+(c?'<p class="low">Pedido cancelado</p>':'')+

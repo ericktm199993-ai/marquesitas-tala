@@ -45,11 +45,11 @@ function bajar(){var ok=descargar();render();toast(ok?'Respaldo enviado a Descar
 
 function bk(){
  var viejo=!RC.ts||Date.now()-RC.ts>3*864e5;
- return '<div class="card" style="margin-top:12px"><b>Respaldo de datos</b><p class="mut" style="margin:6px 0">Hay una copia diaria en este navegador. El archivo es el que sirve si cambias de equipo o se borra el navegador.</p>'+
+ return '<section class="card"><h3>Respaldo de datos</h3><p class="mut" style="margin:6px 0">Hay una copia diaria en este navegador. El archivo es el que sirve si cambias de equipo o se borra el navegador.</p>'+
  '<p class="'+(viejo?'low':'mut')+'" style="margin:6px 0">'+(RC.ts?'Último archivo descargado: '+fd(RC.ts):'Todavía no has descargado ningún archivo.')+'</p>'+
  (copErr?'<p class="low" style="margin:6px 0">No se pudo guardar la última copia automática. Descarga un respaldo.</p>':'')+
  '<label><input type="checkbox" '+(RC.auto?'checked':'')+' onchange="RC.auto=this.checked?1:0;saveRC()"> Descargar un archivo al cerrar turno</label>'+
- '<div class="row"><button class="btn" onclick="bajar()">Descargar respaldo</button><button class="btn txt" onclick="mBk()">Copiar respaldo</button>'+(esCaja()?'<button class="btn txt" onclick="mCop()">Copias automáticas</button><button class="btn txt" onclick="mRs()">Restaurar respaldo</button>':'')+'</div></div>'}
+ '<div class="row"><button class="btn" onclick="bajar()">Descargar respaldo</button><button class="btn txt" onclick="mBk()">Copiar respaldo</button>'+(esCaja()?'<button class="btn txt" onclick="mCop()">Copias automáticas</button><button class="btn txt" onclick="mRs()">Restaurar respaldo</button>':'')+'</div></section>'}
 function mBk(){modal('<h3>Respaldo</h3><p class="mut">Copia todo este texto y guárdalo en un lugar seguro (por ejemplo, mándatelo por WhatsApp).</p><textarea id="bkt" readonly style="'+TAS+'">'+E(JSON.stringify(S))+'</textarea><button class="btn pri big" onclick="cpBk()">Copiar</button><button class="btn txt big" onclick="closeM()">Cerrar</button>')}
 function cpBk(){var t=$('#bkt');t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast('Respaldo copiado')},function(){document.execCommand('copy');toast('Respaldo copiado')})}catch(e){try{document.execCommand('copy');toast('Respaldo copiado')}catch(x){toast('Selecciona el texto y cópialo')}}}
 
@@ -62,6 +62,8 @@ function restaurar(t){
  d.cli.forEach(function(c){delete c.sy});
  // La conexión es de este equipo, no del respaldo.
  delete d._z;if(antes._z){d._z=JSON.parse(JSON.stringify(antes._z));d.n=Math.max(d.n<SEP?d.n:0,antes.n)}
+ // Un respaldo de antes de que existieran los ajustes o los gastos no los borra.
+ ['cfg','logo','gastos'].forEach(function(k){if(d[k]===undefined&&antes[k]!==undefined)d[k]=antes[k]});
  S=d;TD.todos=1;saveTD();var ok=save();if(!ok)S=antes;
  closeM();cart=[];disc=0;cc=null;render();toast(ok?'Respaldo restaurado':'No se pudo guardar el respaldo');
 }

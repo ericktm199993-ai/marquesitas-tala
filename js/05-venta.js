@@ -24,7 +24,7 @@ function vVenta(){
  (n||ab?'<button id="verTk" class="btn pri big" onclick="verTk=true;render()"><span>Ver ticket ('+n+')</span><span>'+M(t.total)+'</span></button>':'');
 }
 function upd(){var t=T();if($('#tsub'))$('#tsub').textContent=M(t.sub);$('#ttot').textContent=M(t.total)}
-function limpiar(){cart=[];disc=0;dt='%';cc=null;verDesc=false;verTk=false;tkId=null}
+function limpiar(){dv=null;cart=[];disc=0;dt='%';cc=null;verDesc=false;verTk=false;tkId=null}
 function vaciar(){limpiar();render()}
 
 /* Tickets abiertos: se guardan para cobrarlos después. Siguen en la lista hasta que se cobran o se eliminan. */
@@ -60,21 +60,26 @@ function jel(id,n,x){modal('<h3 class="min">'+E(prod(id).name)+'</h3><p class="m
 function add(id,o,ex){var p=prod(id),c=cart.find(function(x){return x.id==id&&x.opt==o});if(p.track&&inCart(id)+1>p.stock)return toast('Sin existencias de '+p.name);if(c)c.qty++;else cart.push({id:id,qty:1,opt:o,ex:ex||0});busca='';render();if(!c&&$('.lns'))$('.lns').scrollTop=1e6}
 function qty(i,d){var c=cart[i],p=prod(c.id);if(d>0&&p.track&&inCart(c.id)+1>p.stock)return toast('Sin más existencias');c.qty+=d;if(c.qty<=0)cart.splice(i,1);render()}
 function cobrar(){
+ if(pagado().length)return mPartes();
  if(!cart.length)return toast('El ticket está vacío');if(!S.shift)return toast('Abre un turno en Caja para cobrar');
  var f=cart.map(function(c){return prod(c.id)}).find(function(p){return p.track&&inCart(p.id)>p.stock});
  if(f)return toast('Solo quedan '+f.stock+' de '+f.name);
- pay='Efectivo';rec='';mPay()}
+ dv=null;pay='Efectivo';rec='';mPay()}
 function mPay(){
  var t=T().total;
- modal('<p class="mut" style="margin:0">Total a cobrar</p><p class="tot" style="margin:0 0 12px;font-size:36px">'+M(t)+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+['Efectivo','Tarjeta','Transferencia','Otro'].map(function(x){return '<button class="btn '+(pay==x?'pri':'')+'" onclick="pay=\''+x+'\';mPay()">'+x+'</button>'}).join('')+'</div>'+
- (pay=='Efectivo'?'<label>Efectivo recibido</label><input id="rec" type="number" inputmode="decimal" placeholder="Exacto" value="'+rec+'" oninput="rec=this.value;chg()"><div class="row">'+[50,100,200,500,1000].filter(function(v){return v>t}).slice(0,4).map(function(v){return '<button class="btn" onclick="rec=\''+v+'\';mPay()">$'+v+'</button>'}).join('')+'</div><p id="chg" style="font-size:20px;min-height:29px;margin:12px 0 0"></p>':'')+
- '<button class="btn pri big" onclick="finish()">Confirmar cobro</button><button class="btn txt big" onclick="closeM()">Cancelar</button>');chg()}
+ modal('<p class="mut" style="margin:0">Total a cobrar</p><p class="tot" style="margin:0 0 12px;font-size:36px">'+M(t)+'</p><div class="mets" style="margin-top:0">'+['Efectivo','Tarjeta','Transferencia','Otro'].map(function(x){return '<button class="btn '+(pay==x?'pri':'')+'" onclick="pay=\''+x+'\';mPay()">'+x+'</button>'}).join('')+'</div>'+
+ (pay=='Efectivo'?'<label>Efectivo recibido</label><input id="rec" type="number" inputmode="decimal" placeholder="Exacto" value="'+rec+'" oninput="rec=this.value;chg()"><div class="row">'+[50,100,200,500,1000].filter(function(v){return v>t}).slice(0,4).map(function(v){return '<button class="btn" onclick="rec=\''+v+'\';mPay()">$'+v+'</button>'}).join('')+'</div><p id="chg" style="font-size:20px;min-height:29px;margin:12px 0 0"></p>':pay=='Transferencia'?bancoHtml():'')+
+ '<button class="btn pri big" onclick="finish()">Confirmar cobro</button>'+(t>0?'<button class="btn big" onclick="mDiv()">Dividir cuenta</button>':'')+'<button class="btn txt big" onclick="closeM()">Cancelar</button>');chg()}
 function chg(){var e=$('#chg');if(!e)return;var c=(+rec||0)-T().total;e.innerHTML=rec===''?'':(c>=0?'Cambio: '+M(c):'<span class="low">Faltan '+M(-c)+'</span>')}
+function lineas(){return cart.map(function(c){var p=prod(c.id);return{id:p.id,name:p.name+(c.opt?' ('+c.opt+')':''),price:p.price+(c.ex||0),qty:c.qty}})}
 function finish(){
- var t=T(),r=+rec||0,antes=JSON.stringify(S);
+ var t=T(),r=+rec||0;
  if(pay=='Efectivo'&&rec===''){r=t.total}
  if(pay=='Efectivo'&&r<t.total)return toast('El efectivo recibido no alcanza');
- var s={id:++S.n,ts:Date.now(),items:cart.map(function(c){var p=prod(c.id);return{id:p.id,name:p.name+(c.opt?' ('+c.opt+')':''),price:p.price+(c.ex||0),qty:c.qty}}),sub:t.sub,disc:t.d,total:t.total,pay:pay,rec:pay=='Efectivo'?r:t.total,chg:pay=='Efectivo'?r-t.total:0,ref:0};
+ cerrarVenta(t,lineas(),{pay:pay,rec:pay=='Efectivo'?r:t.total,chg:pay=='Efectivo'?r-t.total:0})}
+// pg = {pay, rec, chg, pagos: solo si se dividió la cuenta}
+function cerrarVenta(t,items,pg){
+ var antes=JSON.stringify(S),s=Object.assign({id:++S.n,ts:Date.now(),items:items,sub:t.sub,disc:t.d,total:t.total,ref:0},pg);
  s.items.forEach(function(i){var p=prod(i.id);if(p&&p.track)p.stock-=i.qty});
  var cl=cc?CL(cc):null;if(cl){s.cid=cl.id;s.cn=cl.name;cl.v.push(s.ts)}S.sales.push(s);
  var ab=tkId&&(S.open||[]).find(function(x){return x.id==tkId});
@@ -82,8 +87,10 @@ function finish(){
  if(ab)(S.coc||[]).forEach(function(o){if(o.tid==tkId)o.sid=s.id});
  if(tkId)S.open=(S.open||[]).filter(function(x){return x.id!=tkId});
  // Si no se pudo guardar, la venta se deshace y el ticket se conserva.
- if(!save()){S=JSON.parse(antes);render();return modal('<h3>La venta no se guardó</h3><p>El navegador no pudo guardar los datos. El ticket sigue abierto y la venta <b>no</b> quedó registrada.</p><p class="mut">Copia un respaldo en Caja y libera espacio en el dispositivo antes de volver a cobrar.</p><button class="btn pri big" onclick="closeM()">Entendido</button>')}
+ if(!save()){S=JSON.parse(antes);render();modal('<h3>La venta no se guardó</h3><p>El navegador no pudo guardar los datos. El ticket sigue abierto y la venta <b>no</b> quedó registrada.</p><p class="mut">Copia un respaldo en Ajustes y libera espacio en el dispositivo antes de volver a cobrar.</p><button class="btn pri big" onclick="closeM()">Entendido</button>');return false}
  limpiar();render();
- modal('<h3>Venta cobrada</h3><p class="mut" style="margin:0">Ticket #'+s.id+' · '+s.pay+'</p><p class="tot" style="margin:8px 0">'+(s.chg?'Cambio '+M(s.chg):M(s.total))+'</p>'+(cl?cardHtml(cl)+wa(cl):'')+'<button class="btn pri big" onclick="closeM()">Nueva venta</button><button class="btn txt big" onclick="imprimir('+s.id+')">Imprimir ticket</button>');
+ modal('<svg class="ya" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg><h3>Venta cobrada</h3><p class="mut" style="margin:0">Ticket #'+s.id+' · '+s.pay+'</p><p class="tot" style="margin:8px 0">'+(s.chg?'Cambio '+M(s.chg):M(s.total))+'</p>'+(cl?cardHtml(cl)+wa(cl):'')+'<button class="btn pri big" onclick="closeM()">Nueva venta</button><button class="btn txt big" onclick="imprimir('+s.id+')">Imprimir ticket</button>'+((S.cfg||{}).maps?'<button class="btn txt big" onclick="mCalif()">Mostrar código para calificarnos</button>':''));
+ if(IMP.auto)setTimeout(function(){imprimir(s.id)},600);
+ return true;
 }
 
