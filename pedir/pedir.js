@@ -15,7 +15,33 @@ var QUIETO=matchMedia('(prefers-reduced-motion:reduce)').matches||!('Intersectio
 function late(e,c){if(!e||QUIETO)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
 // Cada producto entra una sola vez, al llegar a la pantalla.
 var mira=QUIETO?null:new IntersectionObserver(function(l){var n=0;l.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;mira.unobserve(e);vistos[e.dataset.v]=1;e.style.animationDelay=Math.min(n++,7)*55+'ms';e.classList.add('llega');e.classList.remove('esp')})},{rootMargin:'0px 0px -20px'});
-function entran(){if(!mira)return;mira.disconnect();document.querySelectorAll('#m [data-v]').forEach(function(e){if(!vistos[e.dataset.v]){e.classList.add('esp');mira.observe(e)}})}
+function entran(){if(!mira||HOLA)return;mira.disconnect();document.querySelectorAll('#m [data-v]').forEach(function(e){if(!vistos[e.dataset.v]){e.classList.add('esp');mira.observe(e)}})}
+/* Bienvenida: el logo se arma al centro y luego se desliza a su lugar mientras aparece el menú, que carga por detrás.
+   Se toca para saltarla. Quien vuelve a ver un pedido en curso entra directo. */
+var HOLA=!(P&&P.num&&P.est<3);
+(function(){
+ var B=document.body,b=$('#brand'),v=$('#velo'),t0,fin=false;
+ function quita(){B.classList.remove('hola','arma');b.style.transform='';v.remove();removeEventListener('resize',centra)}
+ function centra(){
+  b.style.transform='none';var r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,k=Math.min(1.45,W*.78/r.width,innerHeight*.7/r.height);
+  b.style.transform='translate('+(W/2-r.left-r.width/2)+'px,'+(innerHeight/2-r.top-r.height/2)+'px) scale('+k+')'}
+ function sale(){
+  if(fin)return;fin=true;clearTimeout(t0);HOLA=false;window.scrollTo(0,0);
+  if(QUIETO)return quita();
+  var de=b.style.transform;entran();B.classList.add('pasa');b.style.transform='';
+  b.animate([{transform:de},{transform:'none'}],{duration:950,easing:'cubic-bezier(.65,0,.2,1)'});
+  setTimeout(function(){quita();B.classList.remove('pasa')},1350)}
+ if(!HOLA)return quita();
+ try{history.scrollRestoration='manual'}catch(e){}
+ window.scrollTo(0,0);centra();addEventListener('resize',centra);v.onclick=b.onclick=sale;
+ // Espera la letra del nombre, sin detenerse si el internet es lento.
+ var ya=false,arma=function(){if(ya||fin)return;ya=true;centra();B.classList.add('arma');t0=setTimeout(sale,QUIETO?1600:2700)};
+ setTimeout(arma,1200);if(document.fonts&&document.fonts.load)document.fonts.load('100px Marcellus').then(arma,arma);else arma()})();
+// Marca en la barra la categoría que se está viendo.
+var espia=0;
+function marcaCat(){espia=0;var a=null;document.querySelectorAll('#m h2[id]').forEach(function(h){if(!a||h.getBoundingClientRect().top<130)a=h});
+ document.querySelectorAll('.cats a').forEach(function(l){var si=!!a&&l.getAttribute('href')=='#'+a.id;if(si&&!l.classList.contains('on')){var n=l.parentNode;n.scrollTo({left:l.offsetLeft-n.clientWidth/2+l.offsetWidth/2,behavior:QUIETO?'auto':'smooth'})}l.classList.toggle('on',si)})}
+addEventListener('scroll',function(){if(!espia)espia=requestAnimationFrame(marcaCat)},{passive:true});
 // Una marquesita vuela del botón al pedido.
 function vuela(d){
  var b=$('#barra').getBoundingClientRect();if(QUIETO||!d||!b.width)return;
@@ -50,9 +76,9 @@ function pinta(){
  cs.sort(function(a,b){return va(b)-va(a)});
  $('#m').innerHTML=cabeza()+(P&&P.num&&P.est<3?'<button class="b" onclick="verPed()">Ver mi pedido P-'+P.num+'</button>':'')+
  '<nav class="cats" aria-label="Categorías">'+cs.map(function(c,i){return '<a href="#c'+i+'">'+E(ar(c)?ar(c).a:c)+'</a>'}).join('')+'</nav>'+
- cs.map(function(c,i){return '<h2 id="c'+i+'" data-v="'+E(c)+'">'+E(ar(c)?ar(c).a:c)+'</h2>'+de(c).map(function(p){return '<button class="p" data-v="'+p.i+'" '+(p.s?'disabled':'')+' onclick="elige('+p.i+')"><span><b>'+E(p.a?'Elige tus ingredientes':p.n)+'</b><small>'+(p.s?'Agotado':p.t?E(p.t):p.a?'Marquesita recién hecha, a tu gusto':p.m?'Al mismo precio que una de un solo sabor':p.x=='m'&&T.ex.m.length?'Agrega tus ingredientes':'')+'</small></span><em>'+M(p.p)+(p.g?' – '+M(p.g):'')+'</em></button>'}).join('')}).join('')+
- (T.ex.m.length?'<h2>Ingredientes para tu marquesita</h2><div class="av">'+T.ex.m.map(function(x){return E(x.n)+' <small style="color:var(--mut)">+'+M(x.p)+'</small>'}).join(' · ')+'</div>':'');
- entran();barra()}
+ cs.map(function(c,i){return '<h2 id="c'+i+'" data-v="'+E(c)+'">'+E(ar(c)?ar(c).a:c)+'</h2>'+de(c).map(function(p){return '<button class="p'+(p.a?' dest':'')+'" data-v="'+p.i+'" '+(p.s?'disabled':'')+' onclick="elige('+p.i+')"><span><b>'+E(p.a?'Elige tus ingredientes':p.n)+'</b><small>'+(p.s?'Agotado':p.t?E(p.t):p.a?'Marquesita recién hecha, a tu gusto':p.m?'Al mismo precio que una de un solo sabor':p.x=='m'&&T.ex.m.length?'Agrega tus ingredientes':'')+'</small></span><em>'+M(p.p)+(p.g?' – '+M(p.g):'')+'</em></button>'}).join('')}).join('')+
+ (T.ex.m.length?'<h2>Ingredientes para tu marquesita</h2><div class="ing">'+T.ex.m.map(function(x){return E(x.n)+' <small style="color:var(--mut)">+'+M(x.p)+'</small>'}).join(' · ')+'</div>':'');
+ entran();marcaCat();barra()}
 function barra(){var n=C.reduce(function(a,x){return a+x.q},0),b=$('#barra');b.hidden=!n||!T;if(n&&T)b.innerHTML='<span>Ver mi pedido ('+n+')</span><span>'+M(total())+'</span>'}
 
 /* Elegir producto y opciones. Mismos nombres que usa la caja. */

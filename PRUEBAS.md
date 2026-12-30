@@ -87,3 +87,8 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 - [ ] En **Inventario → Qué hay hoy**, al apagar un jelly deja de salir en la caja y en la página.
 - [ ] Un topping, ingrediente o bebida apagado no se puede pedir; al prenderlo vuelve.
 - [ ] Si algo se apaga mientras un cliente arma su pedido, la página lo quita y le avisa.
+
+## Bienvenida de la página
+
+- [ ] Al abrir la página se arma el logo, sale el nombre y se desliza a su lugar; al tocar se salta.
+- [ ] Con un pedido en curso, la página abre directo en ese pedido.
