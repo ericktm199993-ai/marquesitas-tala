@@ -27,6 +27,13 @@ function catalogo3(){
  if((S.cfg||{}).cat3||TD.cat3||cart.length)return;
  S.products.forEach(function(p){if(/^1\. PERLAS DE MORA AZUL$/i.test(p.name))p.na=1});
  S.cfg=Object.assign({},S.cfg,{cat3:1});if(save()){TD.cat3=1;saveTD()}}
+// Horario del negocio, una sola vez: lunes a jueves de 6 a 10:30 pm, viernes y sábado de 6 a 11 pm. El domingo se respeta como esté.
+// Después se cambia en Ajustes.
+function horario1(){
+ if((S.cfg||{}).hor1||TD.hor1)return;
+ var w=Object.assign({},(S.cfg||{}).web),h=Object.assign({},w.hor);
+ [1,2,3,4,5,6].forEach(function(d){h[d]=['18:00',d<5?'22:30':'23:00']});w.hor=h;
+ S.cfg=Object.assign({},S.cfg,{web:w,hor1:1});if(save()){TD.hor1=1;saveTD()}}
 // Sabores que se pueden mezclar: las bebidas preparadas con tamaño chico y grande.
 function sabores(){return S.products.filter(function(p){return p.cat=='BEBIDAS PREPARADAS'&&!p.mez&&p.name.indexOf('1. ')!=0&&!noHay(p)}).sort(function(a,b){return a.name<b.name?-1:1})}
 function bonito(s){s=s.replace(/^1\. /,'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}

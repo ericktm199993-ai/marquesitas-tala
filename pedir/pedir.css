@@ -88,8 +88,8 @@ html{scroll-behavior:smooth}
 /* Bienvenida */
 #velo{position:fixed;inset:0;z-index:20;background:var(--bg)}
 #velo:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#FFFCF7,var(--bg) 70%);transition:opacity .8s}
-#velo:before{content:"";position:absolute;left:0;right:0;top:-15px;height:30px;opacity:0;background:linear-gradient(#FFF6E6,#F6DDB5 35%,#E9BE82 72%,#C98F4B);box-shadow:0 12px 22px rgba(67,33,31,.2);transition:opacity .2s}
-.pasa #velo{pointer-events:none}.pasa #velo:after{opacity:0}.rollo #velo:before{opacity:1}
+
+.pasa #velo{pointer-events:none}.pasa #velo:after{opacity:0}
 .hola:not(.pasa){overflow:hidden}
 .hola #brand{position:relative;z-index:21}
 .hola:not(.arma) #brand *{animation-play-state:paused}

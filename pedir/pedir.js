@@ -21,7 +21,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 window.scrollTo(0,0);
 function irCat(i){var h=$('#c'+i);if(h)h.scrollIntoView({behavior:QUIETO?'auto':'smooth'});return false}
-/* Bienvenida: primero solo el logo y el nombre en grande; luego suben a su lugar y el menú se desenrolla hacia abajo.
+/* Bienvenida: primero solo el logo y el nombre en grande; luego suben a su lugar y el menú aparece con un desenfoque que se aclara.
    Se toca para saltarla. Quien vuelve a ver un pedido en curso entra directo. */
 var HOLA=!(P&&P.num&&P.est<3);
 (function(){
@@ -42,8 +42,12 @@ var HOLA=!(P&&P.num&&P.est<3);
   var sube=function(e){var de=e.style.transform;e.style.transform='';return e.animate([{transform:de},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.65,0,.2,1)'})};
   B.classList.add('pasa');sube(fg);
   luego(sube(nm),function(){
-   entran();B.classList.add('rollo');
-   luego(v.animate([{transform:'translateY('+b.getBoundingClientRect().bottom+'px)'},{transform:'translateY('+(innerHeight+60)+'px)'}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}),function(){quita();B.classList.remove('pasa','rollo')})})}
+   // El menú se enfoca de arriba hacia abajo. Solo se anima lo que se ve, para que no se trabe en teléfonos sencillos.
+   var a=null;Array.from(document.querySelectorAll('#cd>*,#m>*')).forEach(function(e){
+    var y=e.getBoundingClientRect().top;if(y>innerHeight)return;if(e.dataset.v)vistos[e.dataset.v]=1;
+    a=e.animate([{opacity:0,filter:'blur(16px)',transform:'translateY(-22px)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:1000,delay:Math.max(0,y-b.getBoundingClientRect().bottom)*.75,easing:'cubic-bezier(.25,.6,.3,1)',fill:'backwards'})});
+   v.style.display='none';entran();
+   var f=function(){quita();B.classList.remove('pasa')};if(a)luego(a,f);else f()})}
  if(!HOLA)return quita();
  centra();addEventListener('resize',centra);v.onclick=b.onclick=sale;
  // Espera la letra del nombre, sin detenerse si el internet es lento.
