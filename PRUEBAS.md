@@ -51,6 +51,9 @@ Repásala después de cada cambio. Hazla con datos de prueba: si ya tienes datos
 
 - [ ] Cobrar en la caja: el pedido llega a cocina en unos segundos.
 - [ ] Tocar Listo en cocina: la caja recibe el aviso.
+- [ ] **Enviar a cocina** sin cobrar: llega a cocina y en Venta queda en "Por cobrar" como "En cocina".
+- [ ] Tocar Listo en cocina: en "Por cobrar" cambia a "Listo". Al abrirlo y cobrarlo no se manda otra vez.
+- [ ] Agregar algo a un pedido ya enviado y volver a enviarlo: a cocina llega solo lo nuevo.
 - [ ] Cambiar un precio en la computadora: cambia en la caja.
 - [ ] Cobrar sin internet y reconectar: la venta aparece en la computadora una sola vez.
 - [ ] Abrir la app sin internet desde su ícono.

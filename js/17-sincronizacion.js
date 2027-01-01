@@ -81,7 +81,7 @@ function recortar(){
  var q=0;while(n>TOPE*.8&&q<S.sales.length-200){n-=JSON.stringify(S.sales[q]).length+1;q++}
  S.sales.splice(0,q).forEach(function(s){delete prev['v:'+s.id+'-'+s.ts]});if(S.sales[0])S.corte=S.sales[0].ts}
 function ocupado(){var a=document.activeElement;return $('#modal').style.display=='flex'||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&$('#main').contains(a))}
-function repinta(){if(ocupado()){rePend=true;if(tab=='venta'&&$('#tls'))$('#tls').innerHTML=tiles()}else render()}
+function repinta(){if(ocupado()){rePend=true;if(tab=='venta'&&$('#tls'))$('#tls').innerHTML=tiles();if(tab=='venta'&&$('#pc'))$('#pc').innerHTML=porCobrar()}else render()}
 
 function pedir(d,url,clave){
  var c=new AbortController(),t=setTimeout(function(){c.abort()},45000);

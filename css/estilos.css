@@ -65,6 +65,14 @@ label{display:block;font-size:13.5px;color:var(--mut);margin:12px 0 5px}
 .pie .btn.txt{padding-left:0;padding-right:0}
 .ren{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
 .tot{font-size:28px;font-weight:600;letter-spacing:-.4px}
+#pc:empty{display:none}
+#pc{margin-bottom:18px}
+.pcs{display:flex;gap:10px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin}
+.pc{flex:none;min-width:150px;max-width:230px;text-align:left;font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;cursor:pointer}
+.pc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc span{display:flex;justify-content:space-between;gap:14px;margin-top:4px;font-size:14px}
+.pc i{font-style:normal;color:var(--mut)}
+.pc.bien{border:2px solid var(--ok)}.pc.bien i{color:var(--ok);font-weight:700}.pc.mal i{color:var(--bad)}
 #verTk{display:none}
 
 /* Tablas, tarjetas de datos y etiquetas */

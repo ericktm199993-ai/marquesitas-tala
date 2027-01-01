@@ -12,7 +12,7 @@ function vVenta(){
  if(cats.indexOf(cat)<0)cat='Todas';
  var t=T(),n=nCart(),ab=(S.open||[]).length;
  return (S.shift?'':'<div class="card row" style="margin:0 0 18px"><span class="sp">Abre un turno para empezar a cobrar.</span><button class="btn" onclick="go(\'caja\')">Abrir turno</button></div>')+
- '<div class="pos"><div><input id="bus" type="search" placeholder="Buscar producto" aria-label="Buscar producto" value="'+E(busca)+'" oninput="busca=this.value;$(\'#tls\').innerHTML=tiles()">'+
+ '<div class="pos"><div><div id="pc">'+porCobrar()+'</div><input id="bus" type="search" placeholder="Buscar producto" aria-label="Buscar producto" value="'+E(busca)+'" oninput="busca=this.value;$(\'#tls\').innerHTML=tiles()">'+
  '<div class="chips">'+cats.map(function(c){return '<button class="chip min '+(c==cat?'on':'')+'" onclick="cat=\''+J(c)+'\';busca=\'\';render()">'+E(c)+'</button>'}).join('')+'</div>'+
  '<div class="grid" id="tls">'+tiles()+'</div></div>'+
  '<div class="card tk '+(verTk?'abierto':'')+'"><div class="tkh"><b class="sp">Ticket</b>'+(ab?'<button class="btn txt" onclick="mAb()">Abiertos ('+ab+')</button>':'')+(n?'<button class="btn txt" onclick="mGuardar()">Guardar</button><button class="btn txt" onclick="vaciar()">Vaciar</button>':'')+'<button class="btn txt solo-cel" onclick="verTk=false;render()">Cerrar</button></div>'+
@@ -20,7 +20,7 @@ function vVenta(){
  '<div class="pie">'+cliRow()+
  (disc||verDesc?'<div class="ren"><span class="mut">Descuento</span><span style="display:flex;gap:6px"><input id="dsc" type="number" inputmode="decimal" min="0" aria-label="Descuento" value="'+(disc||'')+'" oninput="disc=Math.max(0,+this.value||0);upd()" style="width:84px"><select aria-label="Tipo de descuento" onchange="dt=this.value;upd()" style="width:64px"><option value="%"'+(dt=='%'?' selected':'')+'>%</option><option value="$"'+(dt=='$'?' selected':'')+'>$</option></select></span></div><div class="ren mut"><span>Subtotal</span><span id="tsub">'+M(t.sub)+'</span></div>':(n?'<button class="btn txt" onclick="verDesc=true;render();$(\'#dsc\').focus()">Agregar descuento</button>':''))+
  '<div class="ren"><span>Total</span><span class="tot" id="ttot">'+M(t.total)+'</span></div>'+
- '<button class="btn pri big" onclick="cobrar()">Cobrar</button></div></div></div>'+
+ '<button class="btn pri big" onclick="cobrar()">Cobrar</button>'+(n&&TD.rol=='caja'?'<button class="btn big" onclick="mEnviar()">'+(tkId&&!faltaEnviar(cart,abTk())?'Cobrar después':'Enviar a cocina')+'</button>':'')+'</div></div></div>'+
  (n||ab?'<button id="verTk" class="btn pri big" onclick="verTk=true;render()"><span>Ver ticket ('+n+')</span><span>'+M(t.total)+'</span></button>':'');
 }
 function upd(){var t=T();if($('#tsub'))$('#tsub').textContent=M(t.sub);$('#ttot').textContent=M(t.total)}
@@ -29,13 +29,29 @@ function vaciar(){limpiar();render()}
 
 /* Tickets abiertos: se guardan para cobrarlos después. Siguen en la lista hasta que se cobran o se eliminan. */
 function mGuardar(){var c=cc?CL(cc):null,a=(S.open||[]).find(function(x){return x.id==tkId});modal('<h3>Guardar ticket</h3><p class="mut">Queda pendiente y puedes atender a otra persona.</p><label>Nombre o mesa</label><input id="tn" value="'+E(a?a.n:c?c.name:'')+'"><button class="btn pri big" onclick="guardarTk()">Guardar</button>'+(TD.rol=='caja'?'<button class="btn big" onclick="guardarTk(1)">Guardar y enviar a cocina</button>':'')+'<button class="btn txt big" onclick="closeM()">Cancelar</button>');$('#tn').focus()}
-function guardarTk(coc){
- var c=cc?CL(cc):null,id=tkId||++S.n,prevO=S.open||[],prevC=S.coc,a=prevO.find(function(x){return x.id==id}),o={id:id,n:$('#tn').value.trim()||'Ticket '+id,ts:Date.now(),cart:cart,disc:disc,dt:dt,cc:cc,x:c?nr(c).x:0,tot:T().total};
+// Manda el pedido a cocina sin cobrarlo. Un ticket que ya tiene nombre se envía sin preguntar.
+function abTk(){return (S.open||[]).find(function(x){return x.id==tkId})}
+function mEnviar(){
+ if(pagado().length)return mPartes();
+ if(!cart.length)return toast('El ticket está vacío');
+ if(abTk())return guardarTk(1,abTk().n);
+ var c=cc?CL(cc):null;
+ modal('<h3>Enviar a cocina</h3><p class="mut">Se prepara ahora y lo cobras después. Queda en "Por cobrar".</p><label>Nombre o mesa (opcional)</label><input id="tn" value="'+E(c?c.name:'')+'" onkeydown="if(event.key==\'Enter\')guardarTk(1)"><button class="btn pri big" onclick="guardarTk(1)">Enviar a cocina</button><button class="btn txt big" onclick="closeM()">Cancelar</button>');$('#tn').focus()}
+function faltaEnviar(l,o){var m=lleva(l),e=o&&o.env||{};return Object.keys(Object.assign({},m,e)).some(function(k){return (m[k]||0)!=(e[k]?e[k].q:0)})}
+// Cómo va en cocina un ticket abierto: [estilo, texto]
+function vaCoc(o){
+ var k=(S.coc||[]).filter(function(x){return x.tid==o.id&&x.est!=9});
+ return !o.env?['','Sin enviar']:faltaEnviar(o.cart,o)?['mal','Falta enviar']:k.some(function(x){return !x.est})?['','En cocina']:k.length?['bien','Listo']:['','Enviado']}
+function porCobrar(){
+ var l=(S.open||[]).filter(function(o){return o.id!=tkId}).map(function(o){return{o:o,e:vaCoc(o)}}).sort(function(a,b){return (b.e[0]=='bien')-(a.e[0]=='bien')||a.o.ts-b.o.ts});
+ return l.length?'<b>Por cobrar <span class="mut">'+l.length+'</span></b><div class="pcs">'+l.map(function(x){return '<button class="pc '+x.e[0]+'" onclick="abrirTk('+x.o.id+')"><b>'+E(x.o.n)+'</b><span><i>'+x.e[1]+'</i>'+M(x.o.tot)+'</span></button>'}).join('')+'</div>':''}
+function guardarTk(coc,nom){
+ var c=cc?CL(cc):null,id=tkId||++S.n,prevO=S.open||[],prevC=S.coc,a=prevO.find(function(x){return x.id==id}),o={id:id,n:nom||$('#tn').value.trim()||'Ticket '+id,ts:Date.now(),cart:cart,disc:disc,dt:dt,cc:cc,x:c?nr(c).x:0,tot:T().total};
  if(a&&a.env)o.env=a.env;
- if(coc){aCocina(o.n,cart,o.env||{},{tid:id});o.env=enviado(cart)}
+ var va=coc&&aCocina(o.n,cart,o.env||{},{tid:id});if(coc)o.env=enviado(cart);
  S.open=prevO.filter(function(x){return x.id!=id}).concat([o]);
  if(!save()){S.open=prevO;S.coc=prevC;closeM();render();return toast('No se pudo guardar el ticket')}
- limpiar();closeM();render();toast(coc?'Ticket guardado y enviado a cocina':'Ticket guardado')}
+ limpiar();closeM();render();toast(va?'Enviado a cocina. Falta cobrarlo':'Guardado en Por cobrar')}
 function mAb(){modal('<h3>Tickets abiertos</h3>'+S.open.map(function(o){return '<div class="ln"><span class="n">'+E(o.n)+'<br><small class="mut">'+fd(o.ts)+' · '+M(o.tot)+'</small></span><button class="btn txt bad" onclick="mBorrarTk('+o.id+')">Eliminar</button><button class="btn" onclick="abrirTk('+o.id+')">Abrir</button></div>'}).join('')+'<button class="btn txt big" onclick="closeM()">Cerrar</button>')}
 function mBorrarTk(id){var o=S.open.find(function(x){return x.id==id});modal('<h3>¿Eliminar "'+E(o.n)+'"?</h3><p class="mut">Este ticket de '+M(o.tot)+' no se ha cobrado.</p><button class="btn bad big" onclick="borrarTk('+id+')">Sí, eliminar</button><button class="btn txt big" onclick="mAb()">Cancelar</button>')}
 function borrarTk(id){webDe(id,9,'Cancelado en el local');var a=S.open.find(function(x){return x.id==id});if(a&&a.env)aCocina(a.n,[],a.env,{tid:id});S.open=S.open.filter(function(x){return x.id!=id});if(tkId==id)tkId=null;save();closeM();render()}

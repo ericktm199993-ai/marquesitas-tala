@@ -8,9 +8,9 @@ function go(t){
 function abreTab(t){tab=t;verTk=false;render();var m=$('#main');m.classList.remove('entra');void m.offsetWidth;m.classList.add('entra');window.scrollTo(0,0)}
 function render(){
  rePend=false;document.body.classList.toggle('solo-coc',dePedidos());if(dePedidos())tab='coc';else if(!misTabs().some(function(t){return t[0]==tab}))tab=misTabs()[0][0];
- var l=$('.lns'),y=l?l.scrollTop:0,ch=$('.chips'),x=ch?ch.scrollLeft:0;
+ var l=$('.lns'),y=l?l.scrollTop:0,ch=$('.chips'),x=ch?ch.scrollLeft:0,pc=$('.pcs'),z=pc?pc.scrollLeft:0;
  $('#nav').innerHTML='<img class="lg" src="'+LOGO+'" alt="Marquesitas TALA">'+misTabs().map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'"'+(tab==t[0]?' aria-current="page"':'')+' onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]=='ped'&&porConf()?'<b class="num">'+porConf()+'</b>':'')+'</button>'}).join('')+'<button id="est" class="est '+est()[0]+'" onclick="conPin(mTD)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-7.900A5.500 5.500 0 0 1 17.300 9 4.500 4.500 0 0 1 17 18zM12 16v-5M10 13l2-2 2 2"/></svg><span>Conexión</span><small>'+est()[1]+'</small></button>';
  $('#main').innerHTML=(saveErr?'<div class="card row" style="border-color:var(--bad);margin:0 0 16px"><span class="sp low">No se pudieron guardar los últimos cambios. Copia un respaldo en Ajustes antes de cerrar la app.</span><button class="btn" onclick="go(\'aj\')">Ir a Ajustes</button></div>':'')+({venta:vVenta,prod:vProd,inv:vInv,hist:vHist,rep:vRep,cli:vCli,caja:vCaja,coc:vCoc,ped:vPed,aj:vAj})[tab]();
- if($('.lns'))$('.lns').scrollTop=y;if($('.chips'))$('.chips').scrollLeft=x;
+ if($('.lns'))$('.lns').scrollTop=y;if($('.chips'))$('.chips').scrollLeft=x;if($('.pcs'))$('.pcs').scrollLeft=z;
 }
 
